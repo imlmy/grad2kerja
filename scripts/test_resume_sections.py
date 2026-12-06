@@ -1,8 +1,5 @@
 """Quick test of modules.resume_parser._parse_text against sample resume text (no PDF needed).
 
-Covers: a skills list using "Excel" (alias match), a fuzzy near-miss ("accounting principle"),
-and a resume with no dictionary skills at all -- should return empty lists, not raise.
-
 Usage: venv/Scripts/python scripts/test_resume_sections.py
 """
 import sys

@@ -34,8 +34,7 @@ def _spacer() -> None:
 
 
 def _resume_interview() -> None:
-    """Rebuild the session state interview.py expects from this report, so an unfinished
-    interview can be continued instead of started over."""
+    """Rebuild interview.py's session state so an unfinished interview can be continued."""
     st.session_state["interview"] = {
         "id": report["id"], "job_id": report["job_id"], "job_title": report["job_title"],
         "company": report["company"], "personalised": report.get("personalised"),

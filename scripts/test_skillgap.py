@@ -1,7 +1,4 @@
-"""Unit tests for modules.skillgap: a normal match with mixed skill types, a job with no
-skills, a job with only soft skills, a resume with no skills, and a mocked LLM failure (no real
-API call for that last one -- the OpenAI client is mocked, so explain_gaps's error handling is
-tested without spending money or needing network).
+"""Unit tests for modules.skillgap: mixed/no/soft-only skills, empty resume, mocked LLM failure.
 
 Usage: venv/Scripts/python scripts/test_skillgap.py
 """

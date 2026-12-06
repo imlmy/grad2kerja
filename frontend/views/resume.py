@@ -20,8 +20,7 @@ def _text_to_list(text: str) -> list[str]:
 
 
 def _split_title_date(line: str) -> tuple[str, str | None]:
-    """Pull a trailing date range (e.g. "Jun 2026 - Dec 2026") off an entry's title line, so it
-    can be shown separately on the right instead of as part of the title text."""
+    """Pull a trailing date range off the title line so it can render separately."""
     m = _ENTRY_DATE_RANGE.search(line)
     if not m:
         return line.strip(), None
@@ -29,9 +28,7 @@ def _split_title_date(line: str) -> tuple[str, str | None]:
 
 
 def _looks_like_tool_list(line: str) -> bool:
-    """Heuristic for a comma-separated list of tools/technologies (e.g. "Python, Streamlit,
-    FastAPI, spaCy, SQLite") rather than a prose sentence: at least 3 comma-separated parts, each
-    short enough to be a tool name rather than a clause."""
+    """True for a comma-separated tool list, not a prose sentence."""
     parts = [p.strip() for p in line.strip().rstrip(".").split(",")]
     return len(parts) >= 3 and all(p and len(p.split()) <= 4 for p in parts)
 
@@ -55,9 +52,6 @@ def _view_entries(entries: list[str]) -> None:
             )
         st.markdown(header, unsafe_allow_html=True)
 
-        # Consecutive bullet lines are batched into one st.markdown call -- each separate
-        # st.markdown("- ...") call would otherwise be its own <ul> with Streamlit's normal
-        # inter-element gap between them, which is what made bullets look so far apart.
         bullets: list[str] = []
 
         def _flush_bullets() -> None:
@@ -79,8 +73,7 @@ def _view_entries(entries: list[str]) -> None:
 
 
 def _card(col, title: str, rid: int, key: str, parsed: dict, view_fn, widget_fn, to_value=lambda v: v) -> None:
-    """One resume section as a bordered card with its own Edit/Save/Cancel, so editing one
-    section doesn't require touching the others."""
+    """One resume section as a bordered card with its own Edit/Save/Cancel."""
     editing_key = f"editing_{key}_{rid}"
     widget_key = f"widget_{key}_{rid}"
     editing = st.session_state.get(editing_key, False)
@@ -136,8 +129,6 @@ if st.button("Parse resume", type="primary", disabled=uploaded is None or too_bi
         files={"file": (uploaded.name, uploaded.getvalue(), "application/pdf")},
     )
 
-# Arriving here via Profile's "Update resume" (no fresh upload this session): load the existing
-# resume so the same sections and editing flow are available, not just right after a new upload.
 if "parsed_resume" not in st.session_state:
     try:
         st.session_state["parsed_resume"] = api("GET", "/resumes/latest")
@@ -186,8 +177,6 @@ if parsed:
     _spacer()
 
     if st.button("Continue to Job Matches", type="primary", key="rs_continue"):
-        # Any card still mid-edit has an unsaved value in its widget's session state -- fold
-        # those into one PATCH (same shape each card's own Save button sends) before leaving.
         pending = {}
         for field in ("skills", "languages"):
             if st.session_state.get(f"editing_{field}_{rid}"):

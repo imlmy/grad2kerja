@@ -93,8 +93,6 @@ else:
 
     audio = st.audio_input("🎙 Record your answer", key=audio_key)
     if audio is not None and st.session_state.get(attempted_key) != audio.file_id:
-        # A new recording -- transcribe it now so the text area below shows it for review
-        # before the candidate submits, rather than submitting the raw audio blind.
         with st.spinner("Transcribing your recording..."):
             transcript, err = soft(
                 "POST", "/interviews/transcribe",
@@ -120,9 +118,6 @@ else:
         if not text.strip():
             st.warning("Type an answer or record one before submitting.")
             st.stop()
-        # transcribed is only True if transcription succeeded for this recording AND the
-        # submitted text still matches it verbatim -- an edited transcript, or one that failed
-        # and was typed instead, is not "transcribed".
         transcript_text = st.session_state.get(transcript_key)
         transcribed = transcript_text is not None and text.strip() == transcript_text.strip()
         result, err = soft(

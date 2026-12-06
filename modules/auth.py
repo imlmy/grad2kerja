@@ -19,8 +19,7 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    """Check a password against a stored hash from hash_password().
-    Uses the iteration count saved in the hash, so older hashes still work if the setting changes."""
+    """Uses the iteration count stored in the hash, so older hashes still verify."""
     try:
         algorithm, iterations, salt_hex, hash_hex = password_hash.split("$")
         if algorithm != _ALGORITHM:
@@ -32,6 +31,5 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 
 def generate_token() -> str:
-    """A random session token (not a password hash -- nothing to verify, just an opaque id the
-    sessions table maps back to a user)."""
+    """An opaque session id, not a password hash."""
     return secrets.token_urlsafe(32)

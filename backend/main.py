@@ -57,11 +57,7 @@ async def _input_error(request, exc: ValueError):
 
 @app.exception_handler(RequestValidationError)
 async def _validation_error(request, exc: RequestValidationError):
-    """FastAPI's default body for a pydantic validation failure is a list of {loc, msg, type}
-    dicts -- fine for API clients, unreadable if shown to a person. Return just the first error's
-    message instead, as a single string, matching the other 422 handlers above. Pydantic v2
-    prefixes a field_validator's own ValueError message with "Value error, "; strip that so e.g.
-    "Enter a valid email address." doesn't become "Value error, Enter a valid email address."."""
+    """Return the first validation error as a plain string, with pydantic's "Value error, " prefix stripped."""
     msg = exc.errors()[0].get("msg", "Invalid input.")
     prefix = "Value error, "
     if msg.startswith(prefix):
@@ -92,8 +88,7 @@ def current_user_id(authorization: str | None = Header(None)) -> int:
 
 @app.post("/auth/register", status_code=201)
 def register(req: RegisterRequest) -> dict:
-    """UC001 1.1.7-1.1.8: no session is created here -- the frontend shows a success message and
-    sends the candidate to log in separately, rather than signing them in automatically."""
+    """UC001 1.1.7-1.1.8: no auto-login, the candidate logs in separately."""
     with db() as conn:
         existing = conn.execute("SELECT id FROM users WHERE email = ?", (req.email,)).fetchone()
         if existing is not None:
@@ -144,8 +139,7 @@ def get_profile(user_id: int = Depends(current_user_id)) -> dict:
 
 @app.patch("/profile")
 def update_profile(req: ProfileUpdate, user_id: int = Depends(current_user_id)) -> dict:
-    """Name, field of study and location only -- email has no change-email flow, so it's never
-    accepted here (UC002: shown read-only in the UI)."""
+    """UC002: email is read-only, not accepted here."""
     updates = {k: v for k, v in req.model_dump().items() if v is not None}
     if not updates:
         raise ValueError("Nothing to update.")
@@ -189,8 +183,6 @@ _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 
 
 def _card_summary(text: str, limit: int = 200) -> str:
-    """The first 1-2 sentences of a job description, for a job card preview -- capped at
-    `limit` characters and cut at a word boundary (not mid-sentence or mid-word)."""
     sentences = _SENTENCE_SPLIT.split(str(text).strip())
     if not sentences:
         return ""
@@ -230,9 +222,7 @@ def _interview_job(job: pd.Series) -> dict:
 
 
 def _resume_context(conn, job_skills: list[str], user_id: int) -> dict | None:
-    """Build the resume-grounded context for generate_questions from the user's latest resume --
-    only skills, projects and job skills missing from the resume. Never name, contact details,
-    education or the full resume text. Returns None if the user has no resume yet."""
+    """Only skills, projects and missing skills -- never name, contact details or resume text."""
     row = conn.execute(
         "SELECT skills, projects FROM resumes WHERE user_id = ? ORDER BY id DESC LIMIT 1", (user_id,)
     ).fetchone()
@@ -306,9 +296,6 @@ def update_resume(resume_id: int, req: ResumeUpdate, user_id: int = Depends(curr
     updates = {k: v for k, v in req.model_dump().items() if v is not None}
     if not updates:
         raise ValueError("Nothing to update.")
-    # Normalise manually-edited skills/languages the same way check_skill_match() does, so e.g.
-    # "MS Excel" or "English " saved here still matches a job's canonical "microsoft excel"/
-    # "english" later, instead of silently falling out of every match.
     if "skills" in updates:
         updates["skills"] = normalise_terms(updates["skills"], ALIASES)
     if "languages" in updates:
@@ -319,11 +306,8 @@ def update_resume(resume_id: int, req: ResumeUpdate, user_id: int = Depends(curr
         values = [json.dumps(v) for v in updates.values()]
         conn.execute(f"UPDATE resumes SET {set_clause} WHERE id = ?", (*values, resume_id))
         if "skills" in updates:
-            # Only skills feed the recommendation embedding (see modules/matching._embed_resume) --
-            # editing education/experience/projects/languages alone wouldn't change the matches.
             _clear_recommendations(conn, user_id)
         if "skills" in updates or "languages" in updates:
-            # check_skill_match compares both skills and languages.
             _clear_skill_matches(conn, user_id)
         resume = _resume_or_404(conn, resume_id, user_id)
     resume.pop("text")
@@ -392,9 +376,7 @@ def get_job(job_id: int, user_id: int = Depends(current_user_id)) -> dict:
 
 @app.get("/jobs/{job_id}/match")
 def job_match(job_id: int, user_id: int = Depends(current_user_id)) -> dict | None:
-    """The user's latest resume vs this one job, via the same embedding/cosine recommend_jobs()
-    uses -- a semantic match for the Job Details page, not the skill-only check_skill_match.
-    Returns None (not an error) if the user has no resume yet."""
+    """Semantic match for one job (same scoring as recommend_jobs), not the skill-only check_skill_match."""
     _job_or_404(job_id)
     with db() as conn:
         row = conn.execute(
@@ -418,9 +400,7 @@ def recommend(req: RecommendRequest, user_id: int = Depends(current_user_id)) ->
          "match_pct": int(r["match_pct"]), "matched_skills": list(r["matched_skills"])}
         for r in df.to_dict("records")
     ]
-    # UC011: keep the user's latest UNFILTERED recommendations for the dashboard (replaces the
-    # previous batch). A filtered call (e.g. narrowing by location) is a one-off view, not the
-    # user's general "best matches", so it isn't stored and doesn't overwrite what is.
+    # UC011: only an unfiltered call replaces the stored "latest recommendations".
     if req.category is None and req.location is None and req.type is None:
         with db() as conn:
             conn.execute("DELETE FROM recommendations WHERE user_id = ?", (user_id,))
@@ -433,9 +413,7 @@ def recommend(req: RecommendRequest, user_id: int = Depends(current_user_id)) ->
 
 @app.get("/recommendations/strong-count")
 def strong_match_count(resume_id: int, user_id: int = Depends(current_user_id)) -> dict:
-    """Count of jobs across the WHOLE dataset (unfiltered) with an AI Match of 65% or higher for
-    this resume -- for the dashboard's "Strong matches" stat, which is not the same as the number
-    of stored recommendations (that list is capped and may be narrowed by Find a Job filters)."""
+    """Jobs across the whole (unfiltered) dataset at 65%+ match, for the dashboard stat tile."""
     with db() as conn:
         resume = _resume_or_404(conn, resume_id, user_id)
     return {"count": count_above(resume, threshold=0.65), "threshold": 65}
@@ -486,15 +464,13 @@ def skill_gap(req: SkillGapRequest, user_id: int = Depends(current_user_id)) -> 
             result["explanation"] = explain_gaps(result["matched"], result["missing"], job["job_title"],
                                                   job_text, soft_skills=result["soft_skills_required"])
         except RuntimeError as e:
-            # UC008 alt flow 8.1: the skill match itself is still good, just note the explanation
-            # couldn't be generated, instead of losing the whole result.
+            # UC008 alt flow 8.1: keep the skill match even if the explanation fails.
             result["explanation_note"] = f"Explanation unavailable: {e}"
     return result
 
 
 def _json_or(value: str | None, default):
-    """json.loads a stored column, or return `default` if it's None (rows written before a
-    column was added via an ALTER TABLE migration)."""
+    """json.loads a stored column, or `default` if it's None (pre-migration rows)."""
     return default if value is None else json.loads(value)
 
 
@@ -529,11 +505,8 @@ def latest_skill_match(user_id: int = Depends(current_user_id)) -> dict | None:
 
 @app.get("/skill-gap/{job_id}")
 def skill_gap_for_job(job_id: int, user_id: int = Depends(current_user_id)) -> dict | None:
-    """Skill match for one specific job: the stored skill_matches row if one already exists for
-    it, otherwise computed live -- no LLM call, and never written to skill_matches. Used by the
-    Job Details "Apply Now" readiness check, which must not change the dashboard's latest skill
-    match (that's only ever set by the explicit POST /skill-gap on the Skill Match page).
-    Returns None if the user has no resume yet."""
+    """Read-only skill match for one job -- stored row if any, else computed live. Never writes
+    to skill_matches (that's only POST /skill-gap)."""
     job = _job_or_404(job_id)
     with db() as conn:
         row = conn.execute(
@@ -686,8 +659,7 @@ def get_interview(session_id: int, user_id: int = Depends(current_user_id)) -> d
 
 @app.post("/interviews/transcribe")
 def transcribe_recording(audio: UploadFile = File(...), user_id: int = Depends(current_user_id)) -> dict:
-    """Transcribe a recording on its own, so the frontend can show it for review before the
-    candidate submits -- not part of submit_answer, which only ever takes text."""
+    """Separate from submit_answer so the transcript can be reviewed before submitting."""
     text = transcribe(audio.file.read(), audio.filename or "answer.webm")
     return {"text": text}
 

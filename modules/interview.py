@@ -69,9 +69,7 @@ def _job_summary(job: dict) -> str:
     skills = job.get("skills", "")
     if isinstance(skills, list):
         skills = "; ".join(skills)
-    # Accept either key: the dataset's own column is "descriptions" (plural); callers are
-    # expected to pass "description" (singular, see backend/main.py's _interview_job), but a
-    # caller that forgets the rename silently got an empty summary before this fallback.
+    # Fallback for the dataset's own column name, "descriptions" (plural).
     description = job.get("description")
     if description is None:
         description = job.get("descriptions", "")
@@ -83,9 +81,7 @@ PROJECTS_CHAR_LIMIT = 800
 
 
 def _personalisation_block(resume_context: dict | None) -> str:
-    """Build the resume-grounded section of the question prompt. Only ever reads "skills",
-    "projects" and "missing_skills" from resume_context -- never name, contact details,
-    education or the full resume text. Returns "" if there's nothing usable to personalise with."""
+    """Only skills/projects/missing_skills -- never name, contact details or resume text."""
     if not resume_context:
         return ""
     skills = [s for s in resume_context.get("skills") or [] if s]
@@ -113,8 +109,7 @@ PREVIOUS_QUESTIONS_CHAR_LIMIT = 1500
 
 
 def _previous_questions_block(previous_questions: list[str] | None) -> str:
-    """Build the "don't repeat these" section of the question prompt from questions the
-    candidate has already been asked for this job. Returns "" if there's nothing to list."""
+    """"Don't repeat these" prompt section, or "" if there's nothing to list."""
     items = [q for q in (previous_questions or []) if q]
     if not items:
         return ""
@@ -129,17 +124,8 @@ def generate_questions(
     job: dict, resume_context: dict | None = None, n: int = 5,
     previous_questions: list[str] | None = None,
 ) -> list[dict]:
-    """Return n interview questions for a job, each {"question": ..., "type": ...}, with a mix
-    of behavioural, technical and situational questions. Accepts >= n questions from the model
-    and takes the first n. Raises ValueError if the output is malformed.
-
-    resume_context, if given, is a dict with only "skills", "projects" and "missing_skills" --
-    about 2 of the n questions are then personalised to the candidate. If it's None, or has no
-    skills and no projects, questions fall back to job-only (no error).
-
-    previous_questions, if given, is a list of question texts the candidate has already been
-    asked for this job -- the prompt then asks the model to avoid repeating or closely
-    paraphrasing them. If empty or None, the prompt is unchanged."""
+    """n questions mixing behavioural/technical/situational types. Raises ValueError if the
+    model's output is malformed."""
     prompt = (
         f"Write at least {n} interview questions for a fresh graduate applying for this job:\n\n"
         f"{_job_summary(job)}"
@@ -199,13 +185,8 @@ _IMPROVED_ANSWER_STRUCTURE = {
 
 
 def evaluate_answer(question: str, answer: str, job: dict, question_type: str | None = None) -> dict:
-    """Score an answer from 1 to 10 on relevance, clarity and completeness for an entry-level
-    candidate, with strengths, improvements and an AI-rewritten "improved_answer". Raises
-    ValueError if the score/strengths/improvements are malformed; improved_answer is never
-    required -- it's set to None if the model omits it, rather than failing the evaluation.
-
-    question_type ("behavioural"/"technical"/"situational"), if given, picks which structure the
-    improved answer is written in; unrecognised or missing types get no structure instruction."""
+    """Score 1-10 with strengths/improvements/improved_answer. improved_answer is optional;
+    everything else raises ValueError if malformed."""
     if not answer.strip():
         raise ValueError("The answer is empty, so it cannot be evaluated.")
     structure = _IMPROVED_ANSWER_STRUCTURE.get((question_type or "").lower(), "")

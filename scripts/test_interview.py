@@ -31,8 +31,7 @@ def check(label: str, condition: bool) -> None:
 
 
 def mock_reply(content: dict):
-    """Patch modules.interview.OpenAI so the next chat call returns `content` as JSON, without
-    hitting the real API. Returns the mock client so its call args can be inspected afterward."""
+    """Patch modules.interview.OpenAI so the next chat call returns `content` as JSON."""
     client = MagicMock()
     message = MagicMock()
     message.content = json.dumps(content)
@@ -242,13 +241,10 @@ print("All mocked checks passed.\n")
 jobs = pd.read_csv(Path("data/jobs_entry_skills.csv"))
 job_row = jobs.dropna(subset=["skills"]).iloc[0]
 
-# Build the job dict the same way backend/main.py's _interview_job() does -- "descriptions"
-# (the dataset's real column name) must be renamed to "description" for _job_summary to use it.
+# Same shape as backend/main.py's _interview_job(): "descriptions" renamed to "description".
 job = {"job_title": job_row["job_title"], "category": job_row["category"],
        "skills": job_row["skills"], "description": job_row["descriptions"]}
 
-# Regression check for the "descriptions" vs "description" key mismatch: confirm the actual
-# description text reaches the prompt summary, not just the title/category/skills header.
 summary = _job_summary(job)
 assert job_row["descriptions"][:80] in summary, (
     "job description text did not reach _job_summary -- check the 'description' vs "

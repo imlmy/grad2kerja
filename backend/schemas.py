@@ -54,8 +54,7 @@ class LoginRequest(BaseModel):
 
 
 class ProfileUpdate(BaseModel):
-    """PATCH /profile: only the fields given are changed. Email is not editable here -- it's
-    shown read-only in the UI, with no change-email flow (see UC002)."""
+    """UC002: email is read-only, not included here."""
     name: str | None = Field(None, min_length=1, max_length=100)
     field_of_study: str | None = Field(None, max_length=100)
     location: str | None = Field(None, max_length=200)
@@ -80,9 +79,7 @@ class RecommendRequest(BaseModel):
 
 
 class SkillGapRequest(BaseModel):
-    """UC008 step 8: the AI explanation is generated automatically (explain defaults to True).
-    Callers that don't display it (e.g. the dashboard's summary card) should pass explain=False
-    to skip the LLM call rather than pay for an explanation nothing shows."""
+    """UC008 step 8: pass explain=False to skip the LLM call when nothing will show it."""
     resume_id: int
     job_id: int
     explain: bool = True

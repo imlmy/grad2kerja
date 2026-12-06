@@ -18,10 +18,7 @@ TIMEOUT = 60
 
 
 def ensure_user() -> dict:
-    """Register a test account (ignoring "already exists" from a previous run of this script --
-    it's meant to be re-run against a persistent backend, unlike test_backend.py's fresh temp
-    database each run), then log in for a fresh session token. Registering no longer returns a
-    token itself (UC001: no auto-login)."""
+    """Register (ignoring "already exists") then log in for a fresh session token."""
     email, password = "frontend_test@example.com", "testpass123"
     resp = requests.post(f"{API}/auth/register",
                          json={"name": "Frontend Test", "email": email, "password": password})

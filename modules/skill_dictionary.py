@@ -1,13 +1,4 @@
-"""
-Grad2Kerja skill dictionary.
-
-Built from the filtered entry-level JobStreet Malaysia dataset (context-pattern
-extraction + manual review). Canonical terms live in SKILLS / LANGUAGES.
-ALIASES / LANGUAGE_ALIASES map variant wording to a canonical term.
-
-To grow the dictionary: add the canonical term to SKILLS, and any variants
-to ALIASES. Do not add very common English words (e.g. "word") as aliases.
-"""
+"""Grad2Kerja skill dictionary. Canonical terms in SKILLS/LANGUAGES; ALIASES/LANGUAGE_ALIASES map variants to them."""
 
 import re
 
@@ -533,11 +524,7 @@ CASE_SENSITIVE = {
 
 
 # --------------------------------------------------- soft skills / software tools
-# Subsets of SKILLS used to separate "soft" skills (interpersonal qualities, usually shown
-# through experience rather than listed on a resume) and "software" (a named application,
-# platform or tool) from the rest ("technical": programming languages, frameworks, databases,
-# cloud platforms, methods and domain knowledge). Reviewed manually against SKILLS above --
-# no other purely soft/personal skill was found beyond this set.
+# Subsets of SKILLS, for skill_type() below.
 SOFT_SKILLS = {
     "communication skills", "interpersonal skills", "problem solving", "teamwork",
     "time management", "negotiation",
@@ -558,9 +545,7 @@ SOFTWARE_TOOLS = {
 
 
 def skill_type(skill: str) -> str:
-    """Classify a canonical skill term as "soft" (an interpersonal quality, usually shown
-    through experience rather than listed), "software" (a named application, platform or tool)
-    or "technical" (everything else)."""
+    """"soft", "software" (named tool/platform) or "technical" (everything else)."""
     if skill in SOFT_SKILLS:
         return "soft"
     if skill in SOFTWARE_TOOLS:
@@ -590,8 +575,7 @@ assert not _soft_software_overlap, f"Terms in both SOFT_SKILLS and SOFTWARE_TOOL
 
 
 class _Matcher:
-    """Case-insensitive PhraseMatcher plus an optional exact-case one; called like a
-    PhraseMatcher (returns (match_id, start, end) tuples)."""
+    """Case-insensitive PhraseMatcher plus an optional exact-case one."""
 
     def __init__(self, lower, exact=None):
         self.lower, self.exact = lower, exact
@@ -604,12 +588,7 @@ class _Matcher:
 
 
 def build_matcher(nlp, terms, aliases, case_sensitive=None):
-    """Matcher where each canonical term is its own label.
-
-    case_sensitive: optional {surface form: canonical term} matched with exact
-    capitalisation only (use CASE_SENSITIVE for skills)."""
-    # A canonical name that is itself an ambiguous word (e.g. "react") is only matched
-    # through its exact-case form in case_sensitive, never case-insensitively.
+    """Matcher where each canonical term is its own label."""
     exact_only = {s.lower() for s, c in (case_sensitive or {}).items() if s.lower() == c}
     patterns = {t: [] if t in exact_only else [nlp.make_doc(t)] for t in terms}
     for alias, canonical in aliases.items():
@@ -636,15 +615,11 @@ def extract_terms(text, nlp, matcher):
     return {span.label_ for span in filter_spans(spans)}
 
 
-# A trailing proficiency/qualifier suffix on a skill or language, e.g. "English (Fluent)",
-# "English - Native", "Mandarin: Intermediate" -- stripped before alias lookup so the base term
-# still matches. None of SKILLS/LANGUAGES or their aliases end this way, except "version control
-# (git)", which still resolves correctly afterwards via its "version control" alias -- so this is
-# safe to apply unconditionally rather than needing a dictionary lookup first.
+# Trailing proficiency suffix, e.g. "English (Fluent)" -- stripped before alias lookup.
 _QUALIFIER_SUFFIX = re.compile(
-    r"\s*\([^)]*\)\s*$"            # trailing "(...)"
-    r"|\s+[-–—]\s+\S.*$"  # trailing " - word..." (dash must be its own token)
-    r"|\s*:\s*\S.*$"                 # trailing ": word..."
+    r"\s*\([^)]*\)\s*$"
+    r"|\s+[-–—]\s+\S.*$"
+    r"|\s*:\s*\S.*$"
 )
 
 

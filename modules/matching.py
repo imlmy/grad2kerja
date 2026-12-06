@@ -27,8 +27,7 @@ def _model() -> SentenceTransformer:
 
 
 def preload_model() -> None:
-    """Load the embedding model now instead of on the first request, so the first call to
-    recommend_jobs() doesn't pay the (several-second) load cost on top of the ranking itself."""
+    """Load the model now so the first recommend_jobs() call isn't the one paying for it."""
     _model()
 
 
@@ -56,9 +55,7 @@ def _filter_mask(filters: dict) -> np.ndarray:
 
 
 def match_job(resume: dict, job_id: int) -> dict | None:
-    """Semantic match_pct and matched_skills for one specific job against a resume -- same
-    embedding and cosine similarity as recommend_jobs(), just for a single job instead of
-    ranking all of them. Returns None if job_id isn't in the dataset."""
+    """Same scoring as recommend_jobs, for one job. None if job_id isn't in the dataset."""
     rows = np.flatnonzero(_jobs["job_id"].to_numpy() == job_id)
     if len(rows) == 0:
         return None
@@ -70,8 +67,7 @@ def match_job(resume: dict, job_id: int) -> dict | None:
 
 
 def _score_candidates(resume: dict, filters: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
-    """Score the resume against all jobs that pass the filters.
-    Used by both recommend_jobs() and count_above() so scoring stays consistent."""
+    """Shared by recommend_jobs() and count_above() so scoring stays consistent."""
     candidates = np.flatnonzero(_filter_mask(filters or {}))
     query = _embed_resume(resume)
     scores = _embeddings[candidates] @ query
@@ -79,8 +75,7 @@ def _score_candidates(resume: dict, filters: dict | None = None) -> tuple[np.nda
 
 
 def recommend_jobs(resume: dict, k: int = 20, filters: dict | None = None) -> pd.DataFrame:
-    """Return the top-k matching jobs for a resume, highest score first.
-    Filters (category, location, type) are applied before ranking."""
+    """Top-k matching jobs for a resume, highest score first, after filters."""
     candidates, scores = _score_candidates(resume, filters)
     top = np.argsort(-scores)[:k]
     rows = candidates[top]
@@ -99,8 +94,6 @@ def recommend_jobs(resume: dict, k: int = 20, filters: dict | None = None) -> pd
 
 
 def count_above(resume: dict, threshold: float = 0.65) -> int:
-    """Number of jobs in the whole dataset (unfiltered) with a cosine similarity to `resume` at
-    or above `threshold` (0..1, default 0.65) -- used for the dashboard's "Strong matches" stat,
-    which counts across every job regardless of any Find a Job filters."""
+    """Jobs across the whole (unfiltered) dataset scoring >= threshold."""
     _, scores = _score_candidates(resume, filters=None)
     return int(np.count_nonzero(scores >= threshold))

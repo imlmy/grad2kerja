@@ -23,26 +23,9 @@ def check_skill_match(
     resume_languages: list[str] | None = None,
     job_languages: list[str] | None = None,
 ) -> dict:
-    """Compare a resume against one job's skills and languages.
-
-    Soft skills (skill_type(skill) == "soft") are reported separately via soft_skills_required /
-    soft_skills_listed and never count toward matched/missing/match_pct -- resumes usually show
-    them through experience rather than listing them, so penalising their absence would be
-    misleading. matched_by_type/missing_by_type group the remaining (software/technical) skills
-    for display.
-
-    Languages are reported separately (matched_languages/missing_languages) and never counted in
-    match_pct either. If the job has no non-soft skills, match_pct is None rather than raising --
-    the posting just doesn't have anything to compare against, which is a data gap, not an input
-    error. If the resume has no skills at all, match_pct is 0.0 with a message.
-    unrecognised_terms is intentionally not part of this function -- it's internal-only, for
-    future manual dictionary review, not something to compare against a job.
-
-    Both sides are normalised (stripped, lowercased, aliased to the canonical term) before
-    comparing, so case/whitespace/wording differences (e.g. "English " vs "english", "MS Excel"
-    vs "microsoft excel") never cause a false mismatch. Returned terms are the canonical,
-    lowercase form.
-    """
+    """Compare a resume against one job's skills and languages. Soft skills and languages are
+    reported separately and never count toward match_pct. match_pct is None if the job has no
+    non-soft skills, 0.0 if the resume has none."""
     resume_skills = normalise_terms(resume_skills, ALIASES)
     job_skills = normalise_terms(job_skills, ALIASES)
     resume_languages = normalise_terms(resume_languages, LANGUAGE_ALIASES)
@@ -116,10 +99,8 @@ def check_skill_match(
 
 
 def _clean_explanation(data: object, missing: list[str]) -> dict | None:
-    """Validate the model's parsed JSON reply. Returns the cleaned {"summary", "missing"} dict,
-    or None if the shape is invalid (caller retries once, then raises RuntimeError). An item
-    whose "skill" isn't in `missing` is dropped rather than invalidating the whole reply -- the
-    model naming an extra or misspelled skill shouldn't lose the rest of a good explanation."""
+    """Validate and clean the model's JSON reply, dropping any item not in `missing`.
+    Returns None if the shape itself is invalid."""
     if not isinstance(data, dict):
         return None
     summary = data.get("summary")
@@ -143,27 +124,9 @@ def _clean_explanation(data: object, missing: list[str]) -> dict | None:
 
 def explain_gaps(matched: list[str], missing: list[str], job_title: str, job_text: str = "",
                   soft_skills: list[str] | None = None) -> dict | None:
-    """Ask the LLM to explain why the matched skills are relevant and, for each missing skill,
-    why it matters for the role and one concrete way to build it. Speaks to the user directly as
-    "you", not "they" or "the candidate".
-
-    job_text, if given, is an excerpt of the job's requirement text (see
-    modules.job_text.requirement_text) -- grounds "why" in what the role actually involves
-    instead of a generic definition of the skill, and the prompt tells the model not to invent
-    requirements that aren't in it.
-
-    soft_skills, if given, are the role's required soft skills -- described in the result as
-    qualities to demonstrate through experience and in the mock interview, never as something
-    "missing" to study (unlike the software/technical skills in `missing`).
-
-    Returns None if there are no missing skills (nothing to explain). Otherwise a dict:
-    {"summary": str, "missing": [{"skill": str, "why": str, "learn": str}, ...], "soft_skills":
-    str} -- "soft_skills" is present only when `soft_skills` was given and the model included it.
-
-    The model is read from OPENAI_MODEL in .env (default gpt-4o-mini) and asked for JSON only.
-    Raises RuntimeError if OPENAI_API_KEY is missing, the API call fails, or the model's JSON
-    reply is still invalid after one retry (same retry pattern as modules.interview._ask_json).
-    """
+    """Ask the LLM why each missing skill matters and how to build it, grounded in `job_text`
+    if given. Returns None if `missing` is empty, else {"summary", "missing": [...], "soft_skills"}.
+    Raises RuntimeError on a missing API key, an API failure, or invalid JSON after one retry."""
     if not missing:
         return None
 

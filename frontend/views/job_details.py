@@ -33,8 +33,7 @@ def _is_heading(line: str) -> bool:
 
 
 def _parse_description(text: str) -> list[dict]:
-    """Split a description into {"type": "heading"|"bullets"|"paragraph", ...} blocks. Falls
-    back to blank-line paragraphs if the text has no recognisable headings at all."""
+    """{"type": "heading"|"bullets"|"paragraph", ...} blocks, or blank-line paragraphs if no headings."""
     lines = text.split("\n")
     if not any(_is_heading(line.strip()) for line in lines if line.strip()):
         return [{"type": "paragraph", "text": p.strip()}
@@ -76,8 +75,7 @@ def _parse_description(text: str) -> list[dict]:
 
 
 def _highlight_skills(text: str, job_skills: list[str], resume_skills: set[str]) -> str:
-    """HTML-escape text and wrap any dictionary skill it contains in a green (on the resume) or
-    amber (missing) highlight -- a visual aid, not a re-run of the skill-matching logic."""
+    """Escape text and highlight dictionary skills: green if on the resume, amber if missing."""
     escaped = html.escape(text)
     terms = sorted({s for s in job_skills if s}, key=len, reverse=True)
     if not terms:
@@ -115,8 +113,7 @@ def _truncate_at_word(text: str, limit: int) -> str:
 
 
 def _fetch_readiness(jid: int) -> tuple[dict | None, dict | None]:
-    """The skill-gap row and latest scored interview for this job -- shared by the Apply dialog
-    and the Job Details "Your readiness" card so both read the exact same state."""
+    """Shared by the Apply dialog and the "Your readiness" card."""
     gap, _ = soft("GET", f"/skill-gap/{jid}")
     interviews, _ = soft("GET", "/interviews")
     scored = next((s for s in (interviews or []) if s["job_id"] == jid and s["overall_score"] is not None), None)
@@ -125,10 +122,7 @@ def _fetch_readiness(jid: int) -> tuple[dict | None, dict | None]:
 
 @st.dialog("Are you ready to apply?")
 def _apply_dialog(jid: int, job_match: dict | None, resume: dict | None) -> None:
-    """A readiness check followed by a clearly-labelled demo confirmation. Nothing here is
-    stored or sent -- the skill match used is either the already-stored row for this job, or
-    computed live without saving (see GET /skill-gap/{job_id}), so opening this never changes
-    the dashboard's "latest skill match"."""
+    """Readiness check + demo confirmation. Never changes the dashboard's stored skill match."""
     if st.session_state.get("apply_confirmed"):
         st.success("✅ Applied")
         st.info("This confirmation demonstrates the intended application workflow. No application "
@@ -225,9 +219,6 @@ if job_match is not None and jid in recommended_pct:
     tags.append('<span class="g2k-pill g2k-neutral">✨ AI Recommended</span>')
 st.markdown(" ".join(tags), unsafe_allow_html=True)
 
-# AI Insight: a template filled from the semantic match, not an LLM call -- cheap, instant, and
-# never overwrites the dashboard's stored skill match (that's a separate, deliberate action on
-# the Skill Match page, not something this page should trigger as a side effect).
 if resume is None:
     with st.container(border=True, key="g2k_card_jd_upload"):
         st.write("Upload your resume to see how well you match this role.")

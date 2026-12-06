@@ -1,9 +1,6 @@
 """Shared job-embedding text logic: skill/language extraction and the embedding text format.
-
-Imported by notebooks/encode_mpnet_lean.py and notebooks/02_embeddings.ipynb so the two can't
-define this differently and silently drift apart -- a mismatch here once produced a cached
-encoding built from a stale skill_dictionary.py that the notebook couldn't detect.
-"""
+Imported by both notebooks/encode_mpnet_lean.py and notebooks/02_embeddings.ipynb so they
+can't drift apart."""
 import hashlib
 import re
 
@@ -14,11 +11,6 @@ from modules.skill_dictionary import (
     SKILLS, ALIASES, CASE_SENSITIVE, LANGUAGES, LANGUAGE_ALIASES, build_matcher, extract_terms,
 )
 
-# ------------------------------------------------ company / benefits section filter
-# Skills mentioned only in the company introduction or the benefits list are not
-# requirements (e.g. "a one-stop solution to all your online marketing needs"), so job
-# skills are extracted from the posting without those sections. Detection uses the line
-# breaks kept in description_display.
 _SKIP_HEADING = re.compile(
     r"^(?:company(?: overview| profile| description| background| info(?:rmation)?)?|the company|"
     r"our company|about (?:us|the company|our company|our client)|who we are|"
@@ -44,9 +36,7 @@ def _heading_text(line: str) -> str:
 
 
 def _is_any_heading(line: str) -> bool:
-    """A line that starts a new section: a known section name, or a short line ending with
-    ':' or written in capitals. Title-case-only lines don't count (benefit bullets such as
-    'Medical Insurance' must not end a benefits section early)."""
+    """A known section name, or a short line ending in ':' or written in capitals."""
     raw = line.strip()
     text = _heading_text(raw)
     if not text or len(text) > 60 or len(text.split()) > 7 or text.endswith("."):
@@ -56,9 +46,8 @@ def _is_any_heading(line: str) -> bool:
 
 
 def requirement_text(display: str, fallback: str = "") -> str:
-    """Posting text without company-introduction and benefits sections, whitespace-collapsed.
-    Falls back to the full text when no such section is found, or when filtering would
-    remove most of the posting (the heading detection probably misfired)."""
+    """Posting text without company-intro/benefits sections. Falls back to the full text if
+    none is found or filtering would remove most of the posting."""
     if not isinstance(display, str) or not display.strip():
         return " ".join(str(fallback or "").split())
     full = " ".join(display.split())
@@ -79,9 +68,7 @@ def requirement_text(display: str, fallback: str = "") -> str:
 
 
 def extract_skills_and_languages(jobs: pd.DataFrame) -> pd.DataFrame:
-    """Return a copy of jobs with 'skills' and 'languages' columns added (";"-joined, sorted),
-    matched against the current modules/skill_dictionary.py. Company-introduction and
-    benefits sections are excluded first (see requirement_text)."""
+    """Add ';'-joined 'skills'/'languages' columns, matched against modules/skill_dictionary.py."""
     nlp = spacy.load("en_core_web_sm", disable=["tagger", "parser", "ner", "lemmatizer", "attribute_ruler"])
     skill_matcher = build_matcher(nlp, SKILLS, ALIASES, CASE_SENSITIVE)
     language_matcher = build_matcher(nlp, LANGUAGES, LANGUAGE_ALIASES)
@@ -95,8 +82,7 @@ def extract_skills_and_languages(jobs: pd.DataFrame) -> pd.DataFrame:
 
 
 def embedding_text(row) -> str:
-    """Format: "{job_title}. {subcategory}. Skills: {skills}. {description}" -- title and skills
-    come first because the embedding model truncates long inputs."""
+    """Title and skills first, since the embedding model truncates long inputs."""
     title = row["job_title"] if pd.notna(row["job_title"]) else ""
     subcategory = row["subcategory"] if pd.notna(row["subcategory"]) else ""
     description = row["descriptions"] if pd.notna(row["descriptions"]) else ""

@@ -107,9 +107,7 @@ def init_db() -> None:
 
 
 def _migrate_users_table(conn: sqlite3.Connection) -> None:
-    """Add the columns authentication needs. A plain ALTER TABLE ADD COLUMN can't declare a
-    column UNIQUE in SQLite, so uniqueness is enforced with a separate index instead (NULL emails
-    from before this feature don't conflict with each other under a unique index)."""
+    """SQLite can't ALTER COLUMN to add a UNIQUE constraint, so uniqueness is a separate index."""
     existing = {row["name"] for row in conn.execute("PRAGMA table_info(users)")}
     for column in ("email", "password_hash"):
         if column not in existing:
@@ -155,9 +153,8 @@ def _migrate_skill_matches_table(conn: sqlite3.Connection) -> None:
 
 
 def _normalise_resume_terms(conn: sqlite3.Connection) -> None:
-    """One-off fix for resumes.skills/languages saved before matching normalised case/aliases
-    (e.g. "MS Excel", "English "). Runs on every startup but is a no-op once a row is already
-    normalised. Imported lazily to avoid loading spaCy for every backend/database.py import."""
+    """No-op once a resume's skills/languages are already normalised. Lazy import avoids
+    loading spaCy on every backend/database.py import."""
     from modules.skill_dictionary import ALIASES, LANGUAGE_ALIASES, normalise_terms
 
     rows = conn.execute("SELECT id, skills, languages FROM resumes").fetchall()

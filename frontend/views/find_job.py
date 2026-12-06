@@ -21,12 +21,8 @@ tab = st.segmented_control(
 ) or "Browse All"
 
 saved_ids = {j["job_id"] for j in call("GET", "/saved-jobs")}
-# Browse All and Saved don't compute their own match_pct (that's the AI tab's job) -- this lookup
-# lets them still flag a job as AI-recommended if it's in the user's latest stored batch.
 recommended_pct = {r["job_id"]: r["match_pct"] for r in call("GET", "/recommendations/latest")}
 
-# Pre-fill the Location filters from the user's profile, once -- setdefault only sets it the
-# first time this session, so clearing/editing the filter afterwards is remembered, not overwritten.
 profile_location = call("GET", "/profile")["location"]
 if profile_location:
     st.session_state.setdefault("find_location", profile_location)
@@ -47,8 +43,7 @@ def _meta_line(location: str, job_type: str | None) -> str:
 
 
 def _empty_state(icon: str, message: str, button_label: str | None = None, button_key: str | None = None) -> bool:
-    """A centred placeholder for an empty list: a large Material icon, one line of text, and
-    optionally the action button that would fix it."""
+    """Centred icon + message + optional action button for an empty list."""
     st.markdown(
         f'<div class="g2k-empty-state"><span class="material-symbols-outlined">{icon}</span>'
         f'<div>{html.escape(message)}</div></div>',

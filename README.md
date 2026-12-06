@@ -41,8 +41,8 @@ grad2kerja/
 ├── frontend/       Streamlit app and pages (views/)
 ├── modules/        Core logic: parsing, matching, skill match, interview, auth
 ├── notebooks/      Data preparation and embedding generation
-├── scripts/        Test and check scripts
-├── data/           Dataset, embeddings and app database (not in the repo, see below)
+├── scripts/        Test, check and evaluation scripts
+├── data/           Processed job dataset, job embeddings and a sample resume (included)
 └── requirements.txt
 ```
 
@@ -68,7 +68,7 @@ python -m spacy download en_core_web_sm
 
 ### 2. Add your API key
 
-Create a `.env` file in the project root:
+Copy `.env.example` to a new file named `.env` in the project root and add your key:
 
 ```
 OPENAI_API_KEY=your-api-key-here
@@ -93,6 +93,8 @@ uvicorn backend.main:app --reload
 # Terminal 2: frontend
 streamlit run frontend/app.py
 ```
+
+On the first run, the backend downloads the Sentence-BERT model (about 420 MB), so an internet connection is needed and startup may take a few minutes. Later runs start faster.
 
 Open the URL Streamlit prints (usually http://localhost:8501), register an account and upload a resume. A sample resume is provided in `data/sample_resume.pdf`.
 

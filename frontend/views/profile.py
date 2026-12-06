@@ -63,7 +63,7 @@ with st.container(border=True, key="g2k_card_personal_info"):
             st.rerun()
 
         if save:
-            # UC002 alt flow 5.1: validation errors are shown inline and keep the form open.
+            # UC002 alt flow 5.1
             if not name.strip():
                 st.error("Full Name cannot be empty.")
             else:

@@ -30,8 +30,7 @@ check("verify_password rejects an empty password against a real hash", not verif
 check("verify_password handles a malformed hash without raising", not verify_password("x", "not-a-real-hash"))
 check("verify_password handles an empty hash without raising", not verify_password("x", ""))
 
-# A hash made under a lower iteration count (as if _ITERATIONS was raised after it was created)
-# must still verify -- the count travels with the hash, not with the current module constant.
+# The iteration count travels with the hash, so an old lower-count hash still verifies.
 old_hash = "pbkdf2_sha256$1000$aabbccdd$" + hashlib.pbkdf2_hmac(
     "sha256", b"legacy password", bytes.fromhex("aabbccdd"), 1000
 ).hex()

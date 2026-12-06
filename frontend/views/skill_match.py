@@ -9,9 +9,7 @@ from frontend.common import (
 
 
 def _skill_row(label_html: str, by_type: dict | None, kind: str, empty_text: str) -> None:
-    """One "✓ Matched"/"✗ Missing" row of pills. "Software & tools"/"Technical skills"
-    subheadings are shown only when BOTH groups are non-empty; otherwise the pills run
-    together with no label."""
+    """Subheadings shown only when both software and technical groups are non-empty."""
     st.markdown(label_html, unsafe_allow_html=True)
     by_type = by_type or {}
     software = by_type.get("software") or []
@@ -50,9 +48,7 @@ def _other_skills_group(title: str, matched: list[str], missing: list[str]) -> N
 
 
 def _bold_leading_skill(text: str, names: list[str]) -> str:
-    """Escape `text`, bolding its leading soft-skill name (the model is asked to start the
-    "soft_skills" sentence with it) if the text happens to start with one of `names`. Falls back
-    to plain escaped text if no name matches, rather than guessing."""
+    """Bold the leading soft-skill name if `text` starts with one of `names`."""
     for name in sorted(names or [], key=len, reverse=True):
         label = display_skill(name)
         if text.lower().startswith(label.lower()):
@@ -63,10 +59,7 @@ def _bold_leading_skill(text: str, names: list[str]) -> str:
 
 
 def _ai_insights(explanation: dict, soft_skill_names: list[str] | None = None) -> None:
-    """The AI explanation as an always-visible card: a header, a summary line, one mini-card per
-    missing skill (an amber pill, a "Why it matters"/"How to close the gap" pair side by side),
-    and -- if the role also values soft skills -- a light grey callout at the bottom. Reuses the
-    g2k-pill/g2k-missing styles from frontend/common.py."""
+    """Always-visible card: summary, one mini-card per missing skill, soft-skills callout."""
     with st.container(border=True, key="g2k_card_ai_insights"):
         st.markdown(
             '<div style="display:flex; justify-content:space-between; align-items:center;">'
@@ -135,8 +128,7 @@ if resume is None:
     upload_prompt("Upload your resume to see how your skills compare with this role.")
 
 job = call("GET", f"/jobs/{jid}")
-# UC008 step 8: explain=True (the default) generates the AI explanation as part of this same
-# call, so there's no separate button/click for it.
+# UC008 step 8
 with st.spinner("Checking your skill match..."):
     gap = call("POST", "/skill-gap", json={"resume_id": resume["id"], "job_id": jid})
 
@@ -145,12 +137,10 @@ if st.button("Back to job", key="sm_back", icon=":material/arrow_back:"):
 
 page_header("Skill Match Analysis", f"{job['title']} at {job['company']}")
 
-# Summary: donut + match count + matched/missing pills, all in one card.
 with st.container(border=True, key="g2k_card_skill_summary"):
     if gap["match_pct"] is None:
         st.info(gap["message"])
-        # UC008 alt flow 3.1: no skills on the resume -- point the user at fixing that, not
-        # just the skill/missing lists below, which would all be empty/unhelpful here.
+        # UC008 alt flow 3.1
         if not resume["skills"] and st.button("Go to Resume Upload", type="primary", key="sm_upload",
                                                icon=":material/upload_file:"):
             nav("resume")
@@ -190,7 +180,7 @@ if gap.get("explanation"):
     _ai_insights(gap["explanation"], gap.get("soft_skills_required"))
     _spacer()
 elif gap.get("explanation_note"):
-    # UC008 alt flow 8.1: the skill match itself is still shown above; only the explanation failed.
+    # UC008 alt flow 8.1
     st.warning(gap["explanation_note"])
     _spacer()
 

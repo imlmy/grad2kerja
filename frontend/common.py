@@ -13,9 +13,7 @@ START_HINT = "Cannot reach the backend. Start it with: venv/Scripts/uvicorn back
 
 
 def format_date(value: str | None) -> str:
-    """Parse a date/datetime string (sqlite "YYYY-MM-DD[ HH:MM:SS]", ISO with a timezone offset,
-    or a bare "YYYY-MM-DD") and format it as "28 July 2026" -- the one date format used
-    everywhere in the UI. Returns the original value unchanged if it can't be parsed."""
+    """Format as "28 July 2026", or return the original value unchanged if it can't be parsed."""
     if not value:
         return ""
     try:
@@ -28,10 +26,6 @@ STYLE = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined');
 
-/* The app font (Inter) is set via .streamlit/config.toml's [theme] font instead of a blanket
-   CSS rule here -- a rule like [class*="st-"] { font-family: 'Inter' } also overrides
-   Streamlit's own Material Symbols Rounded icon font, which is what made icon="" names like
-   "arrow_back" render as literal text. This fallback keeps native icons correct regardless. */
 [data-testid="stIconMaterial"] {
     font-family: "Material Symbols Rounded" !important;
 }
@@ -176,8 +170,6 @@ STYLE = """
     color:#94A3B8;
     margin-bottom:0.5rem;
 }
-/* Skill Match's "AI insights" card: the Why it matters / How to close the gap pair inside each
-   missing-skill mini-card, side by side on wide screens and stacked on narrow ones. */
 .g2k-gap-grid {
     display:grid;
     grid-template-columns:1fr 1fr;
@@ -189,29 +181,17 @@ STYLE = """
         grid-template-columns:1fr;
     }
 }
-/* Every bordered st.container(border=True) card is given a key starting with "g2k_card" (see
-   below) specifically so it can be targeted here -- Streamlit's bordered container has no
-   distinguishing data-testid of its own (border is just a conditional style on the same
-   stVerticalBlock testid every container uses), so a shared key is the reliable, documented way
-   to style "every card" globally instead of guessing an internal implementation detail.
-   padding-bottom gives the last element (a pill, a button...) ~1rem of space above the border,
-   instead of sitting right on it. */
 [class*="st-key-g2k_card"] {
     transition: box-shadow 0.2s ease, transform 0.2s ease;
     border-radius:12px;
     padding-bottom: 1rem;
 }
-/* The Resume page's small icon-only "Edit" button on each card header: subtle grey, primary
-   blue on hover, instead of the default tertiary-button colour. */
 [class*="st-key-edit_"] button {
     color: #64748B;
 }
 [class*="st-key-edit_"] button:hover {
     color: #0B3FB8;
 }
-/* Resume entry bullets (Education/Experience/Projects) are rendered as one markdown list per
-   entry, so this only ever affects those -- Streamlit's default <li> spacing made them look far
-   apart. */
 [data-testid="stMarkdownContainer"] ul {
     margin: 0;
 }
@@ -304,9 +284,7 @@ class ApiError(Exception):
 
 
 def api(method: str, path: str, **kwargs):
-    """Call the backend and return parsed JSON. Raises ApiError on failure. Attaches the logged-in
-    session's token as a bearer header automatically -- every endpoint except /auth/register and
-    /auth/login requires it."""
+    """Call the backend with the session token attached. Raises ApiError on failure."""
     headers = kwargs.pop("headers", None) or {}
     token = st.session_state.get("token")
     if token is not None:
@@ -366,18 +344,14 @@ def require_login() -> int:
 
 
 def logout() -> None:
-    """End the session on the backend (deletes the token), then clear all session state (so
-    nothing from this account leaks into the next login in the same browser tab) and return to
-    the login page."""
-    soft("POST", "/auth/logout")  # best-effort -- log out locally either way
+    soft("POST", "/auth/logout")
     login_page = st.session_state["pages"]["login"]
     st.session_state.clear()
     st.switch_page(login_page)
 
 
 def render_logout_button() -> None:
-    """A compact "Log out" button pinned to the header bar (see .st-key-g2k_logout in STYLE),
-    left of Streamlit's own ⋮ menu. Call once per logged-in page, before st.navigation(...).run()."""
+    """Pinned to the header bar; call once per logged-in page before st.navigation(...).run()."""
     with st.container(key="g2k_logout"):
         if st.button("Log out", key="logout_btn", icon=":material/logout:", type="tertiary"):
             logout()
@@ -416,7 +390,6 @@ def page_header(title: str, subtitle: str | None = None) -> None:
 
 
 _SKILL_DISPLAY_OVERRIDES = {
-    # Acronyms and initialisms that look wrong under plain .title() (e.g. "Html", "Erp Systems").
     "html": "HTML", "css": "CSS", "sql": "SQL", "aws": "AWS", "php": "PHP",
     "javascript": "JavaScript", "typescript": "TypeScript", "mysql": "MySQL",
     "mongodb": "MongoDB", "node.js": "Node.js", "react": "React", ".net": ".NET",
@@ -431,7 +404,6 @@ _SKILL_DISPLAY_OVERRIDES = {
     "api integration": "API Integration", "it support": "IT Support", "rtl design": "RTL Design",
     "pcb assembly": "PCB Assembly", "cnc machining": "CNC Machining",
     "plc programming": "PLC Programming", "hrd corp claims": "HRD Corp Claims",
-    # Brand/product names with non-default internal casing.
     "autocad": "AutoCAD", "autocount": "AutoCount", "myob": "MYOB", "quickbooks": "QuickBooks",
     "wordpress": "WordPress", "servicenow": "ServiceNow", "labview": "LabVIEW",
     "postgresql": "PostgreSQL", "golang": "Go", "solidworks": "SolidWorks",
@@ -443,9 +415,7 @@ _SKILL_DISPLAY_OVERRIDES = {
 
 
 def display_skill(name: str) -> str:
-    """Title-case a canonical skill/language term for display, except for the acronyms and
-    brand names in _SKILL_DISPLAY_OVERRIDES (matched on the lowercase term), which keep their
-    conventional casing instead (e.g. "html" -> "HTML", not "Html")."""
+    """Title-case, except for the acronyms/brand names in _SKILL_DISPLAY_OVERRIDES."""
     key = (name or "").strip().lower()
     return _SKILL_DISPLAY_OVERRIDES.get(key, (name or "").title())
 
@@ -459,8 +429,7 @@ def pills(items: list[str], kind: str) -> None:
 
 
 def score_tier(pct: float) -> str:
-    """Bucket a 0-100 percentage into "high" (>=70), "mid" (50-69) or "low" (<50) -- the one
-    scale g2k-tier-* CSS and the Plotly chart colours below are both keyed on."""
+    """high (>=70) / mid (50-69) / low (<50) -- keyed by the g2k-tier-* CSS and chart colours."""
     if pct >= 70:
         return "high"
     if pct >= 50:
@@ -472,15 +441,12 @@ _TIER_HEX = {"high": "#22C55E", "mid": "#F59E0B", "low": "#EF4444"}
 
 
 def tier_hex(pct: float) -> str:
-    """The hex colour for score_tier(pct) -- for Plotly marker colours, which can't use the
-    g2k-tier-* CSS classes."""
+    """score_tier(pct) as a hex colour, for Plotly marker colours."""
     return _TIER_HEX[score_tier(pct)]
 
 
 def match_badge(pct: float, kind: str) -> str:
-    """An HTML pill for a match percentage, coloured by score_tier(). kind="ai" is the semantic
-    resume-vs-job match ("✨ N% AI Match"); kind="skill" is the skills-only match ("✓ N% Skill
-    Match") -- always labelled so the two numbers are never confused for each other."""
+    """kind="ai" -> "✨ N% AI Match"; kind="skill" -> "✓ N% Skill Match"."""
     pct_display = round(pct)
     tier = score_tier(pct_display)
     label = f"✨ {pct_display}% AI Match" if kind == "ai" else f"✓ {pct_display}% Skill Match"
@@ -495,9 +461,7 @@ _TYPE_COLORS = {
 
 
 def type_tag(question_type: str) -> str:
-    """A coloured HTML tag for a mock-interview question's type (behavioural=blue,
-    technical=purple, situational=teal) -- shared between interview.py and feedback_report.py
-    so a question's type always looks the same colour wherever it's shown."""
+    """Shared between interview.py and feedback_report.py so colours stay consistent."""
     bg, fg = _TYPE_COLORS.get((question_type or "").lower(), ("#E0E7FF", "#0B3FB8"))
     label = html.escape((question_type or "").capitalize())
     return f'<span class="g2k-pill" style="background:{bg}; color:{fg};">{label}</span>'
@@ -507,9 +471,7 @@ _AVATAR_COLORS = ["#0B3FB8", "#166534", "#92400E", "#7C3AED", "#BE185D", "#0E749
 
 
 def company_avatar(name: str) -> str:
-    """An HTML circle with the company's first letter, on a colour picked deterministically from
-    a small palette by hashing the name (same company -> same colour, every time -- Python's
-    built-in hash() is randomised per process, so it can't be used for this)."""
+    """Same company -> same colour. Uses md5, not hash(), which is randomised per process."""
     clean = (name or "").strip()
     letter = clean[:1].upper() or "?"
     idx = int(hashlib.md5(clean.encode()).hexdigest(), 16) % len(_AVATAR_COLORS)
@@ -518,8 +480,7 @@ def company_avatar(name: str) -> str:
 
 
 def stat_tile(label: str, value: str, icon: str, help: str | None = None) -> None:
-    """A small card: a large value, a small uppercase label, and a Material icon -- used for the
-    dashboard's summary row. `help`, if given, shows as a native tooltip on hover."""
+    """Dashboard summary-row card. `help`, if given, shows as a native tooltip."""
     title_attr = f' title="{html.escape(help)}"' if help else ""
     st.markdown(
         f'<div class="g2k-stat-tile"{title_attr}>'
@@ -532,8 +493,7 @@ def stat_tile(label: str, value: str, icon: str, help: str | None = None) -> Non
 
 
 def donut(pct: float | None, label: str, height: int = 180) -> go.Figure:
-    """A Plotly donut with the percentage in the centre, coloured by score_tier(). Render with
-    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})."""
+    """Percentage in the centre, coloured by score_tier()."""
     pct_display = max(0, min(100, round(pct or 0)))
     color = _TIER_HEX[score_tier(pct_display)]
     fig = go.Figure(data=[go.Pie(
@@ -580,9 +540,7 @@ def apply_style() -> None:
 
 
 def auth_layout():
-    """Shared chrome for the login/register pages (A3 figures 1-2): hides the app's top nav and
-    lays out a deep-blue hero panel on the left against the Grad2Kerja card heading on the right.
-    Returns the right panel's container -- the caller renders its own form inside it."""
+    """Shared login/register chrome. Returns the right panel container for the caller's form."""
     st.markdown(AUTH_STYLE, unsafe_allow_html=True)
     left, right = st.columns([1, 1], gap="small")
     with left:

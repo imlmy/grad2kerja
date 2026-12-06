@@ -17,8 +17,6 @@ apply_style()
 VIEWS = Path(__file__).resolve().parent / "views"
 logged_in = st.session_state.get("token") is not None
 
-# Pages stay registered either way (nav() can switch_page to a hidden one, e.g. right after
-# login succeeds) -- only their top-nav visibility and which one is "default" depends on login.
 P = {
     "login": st.Page(VIEWS / "login.py", title="Log In", url_path="login",
                       default=not logged_in, visibility="hidden" if logged_in else "visible"),

@@ -1,12 +1,8 @@
-"""Standalone mpnet encoding for 02_embeddings.ipynb -- running this in-notebook OOM'd on 7.3GB
-RAM, so it runs alone with a smaller batch size and caches to notebooks/.cache/ (gitignored).
+"""Standalone mpnet encoding for 02_embeddings.ipynb -- in-notebook OOM'd on 7.3GB RAM.
 Re-run directly to regenerate the cache: venv/Scripts/python notebooks/encode_mpnet_lean.py
 
-Reads data/jobs_entry.csv (not jobs_entry_skills.csv) and extracts skills/languages itself via
-modules/job_text.py, using the current modules/skill_dictionary.py. jobs_entry_skills.csv is only
-produced by notebook 02 section 6, which itself needs this script's cache to get that far --
-reading it here would be circular, and would silently re-embed whichever skill_dictionary.py was
-current the last time notebook 02 ran, not now.
+Reads data/jobs_entry.csv, not jobs_entry_skills.csv -- that file is only produced later
+by notebook 02 section 6, which needs this script's cache to get that far.
 """
 import json
 import sys

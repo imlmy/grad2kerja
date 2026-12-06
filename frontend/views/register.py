@@ -7,8 +7,7 @@ if st.session_state.get("token") is not None:
 
 form_box = auth_layout()
 with form_box:
-    # UC001 1.1.7-1.1.8: show a success message, then require an explicit click to log in --
-    # registering does not sign the candidate in automatically.
+    # UC001 1.1.7-1.1.8: no auto-login
     if st.session_state.get("register_success"):
         st.success("Account created. Please log in to continue.")
         if st.button("Go to Log In", type="primary", key="register_done"):

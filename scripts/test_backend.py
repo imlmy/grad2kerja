@@ -22,8 +22,7 @@ from backend.main import app  # noqa: E402
 
 
 def make_pdf(text: str) -> bytes:
-    """Render plain text to a one-page PDF in memory -- for a throwaway test fixture that
-    doesn't need its own file in the repo."""
+    """Render plain text to a one-page PDF in memory, for a throwaway test fixture."""
     import io
 
     import matplotlib

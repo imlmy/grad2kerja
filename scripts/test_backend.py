@@ -69,6 +69,8 @@ try:
              json={"name": "   ", "email": "whitespace@example.com", "password": "testpass123"})
         call(client, "POST", "/auth/login", 401, "wrong password rejected",
              json={"email": "test@example.com", "password": "wrongpassword"})
+        call(client, "POST", "/auth/login", 401, "unregistered email rejected",
+             json={"email": "nobody@example.com", "password": "testpass123"})
         login_resp = call(client, "POST", "/auth/login", 200, "login",
                           json={"email": "test@example.com", "password": "testpass123"})
         assert login_resp["id"] == register["id"]
@@ -109,6 +111,9 @@ try:
              files={"file": ("big_resume.pdf", oversized, "application/pdf")})
         call(client, "POST", "/resumes", 422, "reject a corrupt PDF",
              files={"file": ("corrupt.pdf", b"%PDF-1.4\nnot actually valid PDF content", "application/pdf")})
+        no_text = call(client, "POST", "/resumes", 422, "reject a PDF with no text layer (scanned)",
+                       files={"file": ("scanned.pdf", make_pdf(""), "application/pdf")})
+        assert "No text could be extracted" in no_text["detail"], no_text
 
         pdf = (ROOT / "data" / "sample_resume.pdf").read_bytes()
         resume = call(client, "POST", "/resumes", 201, "upload resume",
@@ -129,6 +134,8 @@ try:
         call(client, "PATCH", f"/resumes/9999", 404, "edit missing resume", json={"skills": ["x"]})
         call(client, "PATCH", f"/resumes/{rid}", 422, "edit with nothing to update", json={})
 
+        all_jobs = call(client, "GET", "/jobs?limit=3", label="list jobs with no filters")
+        assert len(all_jobs["items"]) == 3 and all_jobs["total"] > 3, "no filters should list from all jobs"
         browse = call(client, "GET", "/jobs?category=Accounting&limit=3", label="browse Accounting jobs")
         print(f"   total Accounting jobs: {browse['total']}")
         call(client, "GET", "/jobs/999999999", 404, "get missing job")
@@ -138,6 +145,16 @@ try:
                            params={"q": sample_job["company"], "limit": 5})
         assert any(j["job_id"] == sample_job["job_id"] for j in company_hit["items"]), \
             "expected GET /jobs?q=<company> to match on company"
+        location_hit = call(client, "GET", "/jobs", label="filter jobs by location",
+                            params={"location": sample_job["location"], "limit": 5})
+        assert location_hit["total"] >= 1 and all(
+            sample_job["location"].lower() in j["location"].lower() for j in location_hit["items"]), \
+            "expected every job to match the location filter"
+        type_hit = call(client, "GET", "/jobs", label="filter jobs by type",
+                        params={"type": sample_job["type"], "limit": 5})
+        assert type_hit["total"] >= 1 and all(
+            j["type"].lower() == sample_job["type"].lower() for j in type_hit["items"]), \
+            "expected every job to match the type filter"
         assert len(sample_job["summary"]) <= 201, \
             f"card summary should be capped at ~200 chars, got {len(sample_job['summary'])}"
 
@@ -156,6 +173,8 @@ try:
             print("   summary truncation confirmed at a word boundary")
 
         t0 = time.time()
+        call(client, "POST", "/recommendations", 404, "recommendations for a missing resume id",
+             json={"resume_id": 9999, "k": 5})
         recs = call(client, "POST", "/recommendations", label="recommendations (k=5)",
                     json={"resume_id": rid, "k": 5})
         first_call = time.time() - t0
@@ -319,6 +338,11 @@ try:
         assert session["personalised"] is True, "expected personalisation with a non-empty-skills resume"
         print(f"   personalised: {session['personalised']}")
 
+        not_started = call(client, "GET", f"/interviews/{sid}", label="get interview before any answer")
+        assert not_started["overall_score"] is None, "overall score should be empty with no answers yet"
+        assert all(q["answer"] is None for q in not_started["questions"])
+        call(client, "GET", "/interviews/999999", 404, "get missing interview")
+
         call(client, "POST", "/interviews/transcribe", 422, "transcribe with no audio content",
              files={"audio": ("empty.wav", b"", "audio/wav")})
 
@@ -337,6 +361,25 @@ try:
         print(f"   answered questions: {len(answered)} of {len(detail['questions'])}")
 
         call(client, "GET", "/interviews", label="list interviews")
+
+        # --- data privacy (REQ_S002): another user can't see this user's data ---
+        call(client, "POST", "/auth/register", 201, "register a second user",
+             json={"name": "Other User", "email": "other@example.com", "password": "otherpass1"})
+        other = call(client, "POST", "/auth/login", 200, "login as the second user",
+                     json={"email": "other@example.com", "password": "otherpass1"})
+        other_headers = {"Authorization": f"Bearer {other['token']}"}
+        call(client, "GET", f"/resumes/{rid}", 404, "second user can't view first user's resume",
+             headers=other_headers)
+        call(client, "GET", f"/interviews/{sid}", 404, "second user can't view first user's interview",
+             headers=other_headers)
+        call(client, "POST", f"/interviews/{sid}/answers", 404, "second user can't answer first user's interview",
+             headers=other_headers, json={"question_id": qid, "text": "Not my interview."})
+        other_history = call(client, "GET", "/interviews", label="second user's history is empty",
+                             headers=other_headers)
+        assert other_history == [], f"expected an empty history for the second user, got {other_history}"
+        other_latest = call(client, "GET", "/skill-gap/latest", label="second user has no skill match",
+                            headers=other_headers)
+        assert other_latest is None, "second user should not see the first user's skill match"
 
         # --- logout (last: this invalidates the token the rest of the suite relies on) ---
         call(client, "POST", "/auth/logout", label="logout")

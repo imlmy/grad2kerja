@@ -36,6 +36,12 @@ old_hash = "pbkdf2_sha256$1000$aabbccdd$" + hashlib.pbkdf2_hmac(
     "sha256", b"legacy password", bytes.fromhex("aabbccdd"), 1000
 ).hex()
 check("a hash made under a lower iteration count still verifies", verify_password("legacy password", old_hash))
+# White-box: the "algorithm != pbkdf2_sha256" branch -- a well-formed hash with another prefix.
+check("verify_password rejects a hash with a different algorithm prefix",
+      not verify_password("legacy password", old_hash.replace("pbkdf2_sha256", "md5", 1)))
+# White-box: the "salt and iterations valid" branch -- right format, but the salt isn't hex.
+check("verify_password rejects a hash with an invalid salt",
+      not verify_password("legacy password", "pbkdf2_sha256$1000$zz$abcd"))
 
 t1, t2 = generate_token(), generate_token()
 check("generate_token returns a non-empty string", isinstance(t1, str) and len(t1) > 20)

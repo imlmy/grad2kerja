@@ -32,6 +32,7 @@ _jobs = pd.read_csv(ROOT / "data" / "jobs_entry_skills.csv")
 for _col in ("job_title", "company", "location", "category", "subcategory", "type", "salary",
              "listingDate", "skills", "languages", "descriptions", "description_display"):
     _jobs[_col] = _jobs[_col].fillna("")
+_jobs["_search"] = (_jobs["job_title"] + " " + _jobs["company"] + " " + _jobs["descriptions"]).str.lower()
 
 
 @asynccontextmanager
@@ -78,9 +79,7 @@ def _bearer_token(authorization: str | None) -> str:
 
 
 def current_user_id(authorization: str | None = Header(None)) -> int:
-    """Every endpoint below (other than /auth/register and /auth/login) requires an
-    "Authorization: Bearer <token>" header, with the token returned by /auth/login. The token
-    maps to a user via the sessions table -- /auth/logout deletes the row to end the session."""
+    """Get the logged-in user's ID from the session token in the request header."""
     token = _bearer_token(authorization)
     with db() as conn:
         row = conn.execute("SELECT user_id FROM sessions WHERE token = ?", (token,)).fetchone()
@@ -176,8 +175,6 @@ def _split(value: str) -> list[str]:
 
 
 def _truncate_at_word(text: str, limit: int = 220) -> str:
-    """Cut text to at most `limit` characters, breaking at the last word boundary rather than
-    mid-word, and mark the cut with "…"."""
     text = str(text)
     if len(text) <= limit:
         return text
@@ -270,14 +267,10 @@ def _resume_or_404(conn, resume_id: int, user_id: int) -> dict:
 # --- resumes ---
 
 def _clear_recommendations(conn, user_id: int) -> None:
-    """Drop the user's stored recommendations so the dashboard recomputes from the current
-    resume instead of showing matches based on a resume that no longer applies."""
     conn.execute("DELETE FROM recommendations WHERE user_id = ?", (user_id,))
 
 
 def _clear_skill_matches(conn, user_id: int) -> None:
-    """Drop the user's stored skill match results so they get recomputed against the current
-    resume instead of showing a match based on a resume that no longer applies."""
     conn.execute("DELETE FROM skill_matches WHERE user_id = ?", (user_id,))
 
 
@@ -300,7 +293,6 @@ def upload_resume(file: UploadFile = File(...), user_id: int = Depends(current_u
              json.dumps(parsed["unrecognised_terms"]), len(content)),
         )
         resume_id = cur.lastrowid
-        # A new resume replaces the profile recommendations and skill matches were computed from.
         _clear_recommendations(conn, user_id)
         _clear_skill_matches(conn, user_id)
     return {"id": resume_id, "filename": file.filename, "skills": parsed["skills"],
@@ -379,12 +371,8 @@ def list_jobs(
     if job_type:
         mask &= _jobs["type"].str.lower() == job_type.lower()
     if q:
-        ql = q.lower()
-        mask &= (
-            _jobs["job_title"].str.lower().str.contains(ql, regex=False)
-            | _jobs["company"].str.lower().str.contains(ql, regex=False)
-            | _jobs["descriptions"].str.lower().str.contains(ql, regex=False)
-        )
+        for word in q.lower().split():
+            mask &= _jobs["_search"].str.contains(word, regex=False)
     page = _jobs[mask].iloc[offset:offset + limit]
     return {"total": int(mask.sum()), "items": [_job_json(job) for _, job in page.iterrows()]}
 

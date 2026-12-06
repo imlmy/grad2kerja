@@ -121,8 +121,6 @@ def _migrate_users_table(conn: sqlite3.Connection) -> None:
 
 
 def _migrate_resumes_table(conn: sqlite3.Connection) -> None:
-    """Add columns introduced after the first deployed schema, so an existing data/app.db
-    doesn't need to be deleted when the schema grows."""
     existing = {row["name"] for row in conn.execute("PRAGMA table_info(resumes)")}
     for column in ("education", "experience", "projects"):
         if column not in existing:

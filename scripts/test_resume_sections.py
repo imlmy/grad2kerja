@@ -86,6 +86,15 @@ if len(result["projects"]) == 2:
     check("entry 2 starts with the second project's title line",
           result["projects"][1].startswith("Fake News Detection"))
 
+
+# White-box: the fuzzy-match "language" branch of _parse_text -- a misspelt language that the
+# exact matcher misses but the fuzzy matcher maps to the canonical language.
+print("\n=== fuzzy near-miss language ('Mandrin') ===")
+result = _parse_text("Sam Lee\nLANGUAGES\nMandrin")
+print("languages:", result["languages"])
+check("misspelt 'Mandrin' is fuzzy-matched to the language 'mandarin'", "mandarin" in result["languages"])
+check("'Mandrin' is not added to skills", "mandarin" not in result["skills"])
+
 if failures:
     sys.exit(f"{failures} check(s) failed.")
 print("\nAll checks passed.")

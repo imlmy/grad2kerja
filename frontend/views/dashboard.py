@@ -53,9 +53,7 @@ with col_rec:
     with st.container(border=True, height="stretch", key="g2k_card_top_recommendations"):
         st.subheader("Top Recommendations")
         if resume is None:
-            st.caption("Upload a resume to see job matches.")
-            if st.button("Upload resume", type="primary", key="dash_upload"):
-                nav("resume")
+            st.caption("Upload a resume below to see job matches.")
         elif not recs:
             st.caption("No matches found yet.")
         else:
@@ -125,10 +123,10 @@ with col_perf:
                     f'<span style="font-weight:600;">{s["overall_score"]}/100</span></div>',
                     unsafe_allow_html=True,
                 )
+            if st.button("View interview history", key="dash_interview_history"):
+                nav("interview_history")
         else:
             st.caption("Complete a mock interview to see your score.")
-        if st.button("View interview history", key="dash_history"):
-            nav("interview_history")
 
 st.markdown('<div style="height:1rem;"></div>', unsafe_allow_html=True)
 with st.container(key="g2k_refine_profile"):

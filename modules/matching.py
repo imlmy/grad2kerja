@@ -70,9 +70,8 @@ def match_job(resume: dict, job_id: int) -> dict | None:
 
 
 def _score_candidates(resume: dict, filters: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
-    """Cosine similarity of a resume against every job matching `filters` (all jobs if None).
-    Returns (candidate row indices into _jobs/_embeddings, their scores) -- shared by
-    recommend_jobs() and count_above() so they embed the resume and score jobs the same way."""
+    """Score the resume against all jobs that pass the filters.
+    Used by both recommend_jobs() and count_above() so scoring stays consistent."""
     candidates = np.flatnonzero(_filter_mask(filters or {}))
     query = _embed_resume(resume)
     scores = _embeddings[candidates] @ query
@@ -80,11 +79,8 @@ def _score_candidates(resume: dict, filters: dict | None = None) -> tuple[np.nda
 
 
 def recommend_jobs(resume: dict, k: int = 20, filters: dict | None = None) -> pd.DataFrame:
-    """Return the top-k jobs for a resume (output of parse_resume), best first.
-
-    filters: optional dict with any of 'category' (exact), 'location' (substring) and 'type'
-    (exact), case-insensitive. Filtering happens before ranking, so top-k is within the filtered set.
-    """
+    """Return the top-k matching jobs for a resume, highest score first.
+    Filters (category, location, type) are applied before ranking."""
     candidates, scores = _score_candidates(resume, filters)
     top = np.argsort(-scores)[:k]
     rows = candidates[top]

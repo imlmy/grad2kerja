@@ -114,6 +114,56 @@ with patch("modules.interview.OpenAI") as mock_cls:
     ]})
     qs = generate_questions(SAMPLE_JOB, n=3)
     check("accepts >= n questions and takes exactly the first n", len(qs) == 3 and qs[0]["question"] == "Q1")
+
+
+def expect_value_error(label: str, reply: dict, func, *args, contains: str = "", **kwargs) -> None:
+    """White-box helper: the mocked model returns `reply`, and `func` must raise ValueError."""
+    with patch("modules.interview.OpenAI") as mock_cls:
+        mock_cls.return_value = mock_reply(reply)
+        try:
+            func(*args, **kwargs)
+            check(label, False)
+        except ValueError as e:
+            check(label, contains in str(e))
+
+
+expect_value_error("rejects fewer questions than requested", {"questions": [
+    {"question": "Q1", "type": "behavioural"}, {"question": "Q2", "type": "technical"}]},
+    generate_questions, SAMPLE_JOB, n=3, contains="at least 3")
+expect_value_error("rejects a question that is not an object", {"questions": [
+    "Q1", {"question": "Q2", "type": "technical"}, {"question": "Q3", "type": "situational"}]},
+    generate_questions, SAMPLE_JOB, n=3, contains="question object")
+expect_value_error("rejects an empty question text", {"questions": [
+    {"question": "  ", "type": "behavioural"}, {"question": "Q2", "type": "technical"},
+    {"question": "Q3", "type": "situational"}]},
+    generate_questions, SAMPLE_JOB, n=3, contains="empty")
+expect_value_error("rejects a question with no type", {"questions": [
+    {"question": "Q1"}, {"question": "Q2", "type": "technical"}, {"question": "Q3", "type": "situational"}]},
+    generate_questions, SAMPLE_JOB, n=3, contains="no type")
+with patch("modules.interview.OpenAI") as mock_cls:
+    # White-box: the "n >= 3" branch -- with n=2 the mix-of-types rule doesn't apply.
+    mock_cls.return_value = mock_reply({"questions": [
+        {"question": "Q1", "type": "behavioural"}, {"question": "Q2", "type": "behavioural"}]})
+    qs = generate_questions(SAMPLE_JOB, n=2)
+    check("n < 3 skips the mix-of-types rule", len(qs) == 2)
+print()
+
+print("=== mocked: evaluate_answer error branches ===")
+try:
+    evaluate_answer("Tell me about yourself.", "   ", SAMPLE_JOB)
+    check("empty answer raises ValueError before any API call", False)
+except ValueError as e:
+    check("empty answer raises ValueError before any API call", "empty" in str(e))
+expect_value_error("rejects a score above 10", {"score": 11, "strengths": "ok", "improvements": "ok"},
+                   evaluate_answer, "Q", "An answer.", SAMPLE_JOB, contains="1 to 10")
+expect_value_error("rejects a score below 1", {"score": 0, "strengths": "ok", "improvements": "ok"},
+                   evaluate_answer, "Q", "An answer.", SAMPLE_JOB, contains="1 to 10")
+expect_value_error("rejects a non-numeric score", {"score": "high", "strengths": "ok", "improvements": "ok"},
+                   evaluate_answer, "Q", "An answer.", SAMPLE_JOB, contains="1 to 10")
+expect_value_error("rejects a reply with no strengths", {"score": 7, "improvements": "ok"},
+                   evaluate_answer, "Q", "An answer.", SAMPLE_JOB, contains="strengths")
+expect_value_error("rejects a reply with blank improvements", {"score": 7, "strengths": "ok", "improvements": " "},
+                   evaluate_answer, "Q", "An answer.", SAMPLE_JOB, contains="improvements")
 print()
 
 MIX_OF_TYPES = {"questions": [

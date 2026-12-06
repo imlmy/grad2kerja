@@ -12,17 +12,15 @@ _ITERATIONS = 600_000
 
 
 def hash_password(password: str) -> str:
-    """Hash a password for storage. Format: "algorithm$iterations$salt_hex$hash_hex"."""
+    """Stored format: "algorithm$iterations$salt_hex$hash_hex"."""
     salt = os.urandom(16)
     digest = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, _ITERATIONS)
     return f"{_ALGORITHM}${_ITERATIONS}${salt.hex()}${digest.hex()}"
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    """Check a password against a hash produced by hash_password(). The iteration count is read
-    from the hash itself (not _ITERATIONS), so a hash made under an older, lower setting still
-    verifies correctly after _ITERATIONS is raised. Never raises -- a malformed or unrecognised
-    hash is treated as a non-match rather than an error."""
+    """Check a password against a stored hash from hash_password().
+    Uses the iteration count saved in the hash, so older hashes still work if the setting changes."""
     try:
         algorithm, iterations, salt_hex, hash_hex = password_hash.split("$")
         if algorithm != _ALGORITHM:

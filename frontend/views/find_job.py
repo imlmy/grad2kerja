@@ -133,15 +133,23 @@ if tab == "Browse All":
     for job in data["items"]:
         job_card(job, "browse")
 
-    start, end = page * PAGE_SIZE, min((page + 1) * PAGE_SIZE, data["total"])
-    p1, p2, p3 = st.columns([1, 3, 1])
-    if p1.button("Previous", disabled=page == 0, key="find_prev"):
-        st.session_state["find_page"] = page - 1
-        st.rerun()
-    p2.caption(f"Showing {start + 1 if data['total'] else 0}–{end} of {data['total']} jobs")
-    if p3.button("Next", disabled=end >= data["total"], key="find_next"):
-        st.session_state["find_page"] = page + 1
-        st.rerun()
+    total = data["total"]
+    start, end = page * PAGE_SIZE, min((page + 1) * PAGE_SIZE, total)
+    pages = max(1, -(-total // PAGE_SIZE))  # round up
+    if total > PAGE_SIZE:
+        p1, p2, p3 = st.columns([1, 3, 1], vertical_alignment="center")
+        if p1.button("Previous", icon=":material/chevron_left:", disabled=page == 0,
+                     key="find_prev", use_container_width=True):
+            st.session_state["find_page"] = page - 1
+            st.rerun()
+        p2.markdown(
+            f"<div style='text-align:center;color:#6b7280;font-size:0.9rem;'>"
+            f"Page {page + 1} of {pages:,} · Showing {start + 1:,}–{end:,} of {total:,} jobs</div>",
+            unsafe_allow_html=True)
+        if p3.button("Next", icon=":material/chevron_right:", disabled=end >= total,
+                     key="find_next", use_container_width=True):
+            st.session_state["find_page"] = page + 1
+            st.rerun()
 
 elif tab == "AI Recommended":
     resume = get_latest_resume()

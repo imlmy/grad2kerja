@@ -1,0 +1,16 @@
+job_id,job_title,category,number,type,question,used_in_test
+74618447,Junior Software Developer,Information & Communication Technology,1,behavioural,"Can you describe a time when you worked on a group project during your studies? What was your role, and how did you contribute to the team’s success?",yes
+74618447,Junior Software Developer,Information & Communication Technology,2,technical,"What experience do you have with developing web applications using HTML, CSS, and JavaScript? Can you provide an example of a project you worked on?",yes
+74618447,Junior Software Developer,Information & Communication Technology,3,situational,Imagine you are scheduled to complete a project and you're running behind your timeline. How would you handle this situation while ensuring the quality of the code?,yes
+74618447,Junior Software Developer,Information & Communication Technology,4,technical,"What is the MVC architecture, and why is it beneficial in software development?",no
+74618447,Junior Software Developer,Information & Communication Technology,5,behavioural,How do you keep yourself updated with the latest technologies and trends in software development?,no
+74943477,Marketing Associate (Property Development),Marketing & Communications,1,behavioural,Can you describe a time during your studies or internships when you had to work on a team project? What was your role and how did you contribute to the team’s success?,yes
+74943477,Marketing Associate (Property Development),Marketing & Communications,2,technical,"What marketing tools or software are you familiar with, particularly for social media management and graphic design?",yes
+74943477,Marketing Associate (Property Development),Marketing & Communications,3,situational,Imagine you are tasked with organizing a property launch event. What steps would you take to ensure its success?,yes
+74943477,Marketing Associate (Property Development),Marketing & Communications,4,behavioural,"How do you prioritize your tasks when managing multiple projects at once, especially with tight deadlines?",no
+74943477,Marketing Associate (Property Development),Marketing & Communications,5,situational,"If given a budget for a marketing campaign for a new property development, how would you decide where to allocate the funds?",no
+75406768,Associate - SG Compliance (6 months Contract),Accounting,1,behavioural,Can you describe a time when you had to pay close attention to detail in a project or assignment? What was the outcome?,yes
+75406768,Associate - SG Compliance (6 months Contract),Accounting,2,technical,What do you understand about Anti-Money Laundering (AML) regulations and why they are important in the compliance field?,yes
+75406768,Associate - SG Compliance (6 months Contract),Accounting,3,situational,Imagine you discover a potential case of money laundering during your compliance screening. What steps would you take to ensure that it is handled properly?,yes
+75406768,Associate - SG Compliance (6 months Contract),Accounting,4,technical,How comfortable are you with using Microsoft Office tools? Can you provide an example of how you have used them in your previous coursework or internships?,no
+75406768,Associate - SG Compliance (6 months Contract),Accounting,5,behavioural,Describe a situation where you had to meet tight deadlines. How did you manage your time and responsibilities?,no

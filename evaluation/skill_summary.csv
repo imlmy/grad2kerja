@@ -1,0 +1,7 @@
+skills,group,items,micro_P,micro_R,micro_F1,macro_P,macro_R,macro_F1
+All skills,Resumes,10,0.8,0.41,0.55,0.8,0.43,0.55
+All skills,Job postings,10,0.58,0.31,0.4,0.53,0.27,0.35
+All skills,Overall,20,0.74,0.39,0.51,0.66,0.35,0.45
+Technical only,Resumes,10,0.8,0.43,0.56,0.78,0.44,0.56
+Technical only,Job postings,10,0.57,0.33,0.42,0.54,0.31,0.39
+Technical only,Overall,20,0.75,0.41,0.53,0.66,0.38,0.47

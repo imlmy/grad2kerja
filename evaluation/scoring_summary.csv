@@ -1,0 +1,17 @@
+section,measure,value
+Consistency,Mean of per-answer SD,0.28
+Consistency,Max per-answer SD,0.84
+Consistency,% answers with SD <= 1,100.0
+Consistency,% answers with identical scores in all runs,48.15
+Discrimination,Mean AI score (good),7.91
+Discrimination,Mean human score (good),9.11
+Discrimination,Mean AI score (average),6.33
+Discrimination,Mean human score (average),5.89
+Discrimination,Mean AI score (poor),3.56
+Discrimination,Mean human score (poor),2.56
+Discrimination,% questions ranked good > average > poor,100.0
+Human vs AI,Mean absolute error (points),0.96
+Human vs AI,% within 1 point,62.96
+Human vs AI,% within 2 points,81.48
+Human vs AI,Pearson correlation,0.92
+Human vs AI,Spearman correlation,0.89

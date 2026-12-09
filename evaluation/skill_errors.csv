@@ -1,0 +1,263 @@
+item_type,item_id,error,skill,soft_skill
+resume,resume_accounting (synthetic).pdf,FP (wrongly extracted),accounting,False
+resume,resume_accounting (synthetic).pdf,FP (wrongly extracted),finance,False
+resume,resume_accounting (synthetic).pdf,FP (wrongly extracted),inventory management,False
+resume,resume_accounting (synthetic).pdf,FN (missed),accounts receivable,False
+resume,resume_accounting (synthetic).pdf,FN (missed),attention to detail,True
+resume,resume_accounting (synthetic).pdf,FN (missed),corporate finance,False
+resume,resume_accounting (synthetic).pdf,FN (missed),financial accounting,False
+resume,resume_accounting (synthetic).pdf,FN (missed),financial ratio analysis,False
+resume,resume_accounting (synthetic).pdf,FN (missed),financial reporting,False
+resume,resume_accounting (synthetic).pdf,FN (missed),management accounting,False
+resume,resume_accounting (synthetic).pdf,FN (missed),month-end closing,False
+resume,resume_accounting (synthetic).pdf,FN (missed),pivot tables,False
+resume,resume_accounting (synthetic).pdf,FN (missed),vlookup,False
+resume,resume_administration (synthetic).pdf,FP (wrongly extracted),administration,False
+resume,resume_administration (synthetic).pdf,FP (wrongly extracted),communication skills,True
+resume,resume_administration (synthetic).pdf,FP (wrongly extracted),import and export documentation,False
+resume,resume_administration (synthetic).pdf,FN (missed),communication,True
+resume,resume_administration (synthetic).pdf,FN (missed),multitasking,True
+resume,resume_administration (synthetic).pdf,FN (missed),office administration,False
+resume,resume_administration (synthetic).pdf,FN (missed),organisation,True
+resume,resume_administration (synthetic).pdf,FN (missed),scheduling,False
+resume,resume_administration (synthetic).pdf,FN (missed),word,False
+resume,resume_chemical engineering.pdf,FP (wrongly extracted),data analysis,False
+resume,resume_chemical engineering.pdf,FP (wrongly extracted),event management,False
+resume,resume_chemical engineering.pdf,FP (wrongly extracted),finance,False
+resume,resume_chemical engineering.pdf,FP (wrongly extracted),public relations,False
+resume,resume_chemical engineering.pdf,FN (missed),branding,False
+resume,resume_chemical engineering.pdf,FN (missed),chemical plant design,False
+resume,resume_chemical engineering.pdf,FN (missed),distillation,False
+resume,resume_chemical engineering.pdf,FN (missed),event planning,False
+resume,resume_chemical engineering.pdf,FN (missed),flash separation,False
+resume,resume_chemical engineering.pdf,FN (missed),heat exchanger design,False
+resume,resume_chemical engineering.pdf,FN (missed),leadership,True
+resume,resume_chemical engineering.pdf,FN (missed),mass and energy balance,False
+resume,resume_chemical engineering.pdf,FN (missed),mccabe-thiele,False
+resume,resume_chemical engineering.pdf,FN (missed),pfd,False
+resume,resume_chemical engineering.pdf,FN (missed),pipeline design,False
+resume,resume_chemical engineering.pdf,FN (missed),pressure drop analysis,False
+resume,resume_chemical engineering.pdf,FN (missed),process design,False
+resume,resume_chemical engineering.pdf,FN (missed),process optimization,False
+resume,resume_chemical engineering.pdf,FN (missed),process simulation,False
+resume,resume_chemical engineering.pdf,FN (missed),reactor optimization,False
+resume,resume_chemical engineering.pdf,FN (missed),strategic coordination,True
+resume,resume_chemical engineering.pdf,FN (missed),symmetry,False
+resume,resume_chemical engineering.pdf,FN (missed),vle analysis,False
+resume,resume_hr (synthetic).pdf,FP (wrongly extracted),accounts payable,False
+resume,resume_hr (synthetic).pdf,FP (wrongly extracted),employment law knowledge,False
+resume,resume_hr (synthetic).pdf,FN (missed),communication,True
+resume,resume_hr (synthetic).pdf,FN (missed),compensation management,False
+resume,resume_hr (synthetic).pdf,FN (missed),confidentiality,True
+resume,resume_hr (synthetic).pdf,FN (missed),employment act 1955,False
+resume,resume_hr (synthetic).pdf,FN (missed),employment law,False
+resume,resume_hr (synthetic).pdf,FN (missed),google forms,False
+resume,resume_hr (synthetic).pdf,FN (missed),hr documentation,False
+resume,resume_hr (synthetic).pdf,FN (missed),interview scheduling,False
+resume,resume_hr (synthetic).pdf,FN (missed),organisation,True
+resume,resume_hr (synthetic).pdf,FN (missed),spss,False
+resume,resume_hr (synthetic).pdf,FN (missed),training and development,False
+resume,resume_hr (synthetic).pdf,FN (missed),word,False
+resume,resume_logistics (synthetic).pdf,FP (wrongly extracted),import and export documentation,False
+resume,resume_logistics (synthetic).pdf,FP (wrongly extracted),supply chain management,False
+resume,resume_logistics (synthetic).pdf,FN (missed),attention to detail,True
+resume,resume_logistics (synthetic).pdf,FN (missed),coordination,True
+resume,resume_logistics (synthetic).pdf,FN (missed),inventory control,False
+resume,resume_logistics (synthetic).pdf,FN (missed),pivot tables,False
+resume,resume_logistics (synthetic).pdf,FN (missed),shipment tracking,False
+resume,resume_logistics (synthetic).pdf,FN (missed),shipping documentation,False
+resume,resume_logistics (synthetic).pdf,FN (missed),stock counting,False
+resume,resume_logistics (synthetic).pdf,FN (missed),transportation management,False
+resume,resume_logistics (synthetic).pdf,FN (missed),word,False
+resume,resume_marketing.pdf,FP (wrongly extracted),marketing,False
+resume,resume_marketing.pdf,FP (wrongly extracted),sourcing,False
+resume,resume_marketing.pdf,FN (missed),adobe creative suite,False
+resume,resume_marketing.pdf,FN (missed),audience targeting,False
+resume,resume_marketing.pdf,FN (missed),campaign management,False
+resume,resume_marketing.pdf,FN (missed),campaign optimisation,False
+resume,resume_marketing.pdf,FN (missed),client relations,False
+resume,resume_marketing.pdf,FN (missed),client servicing,False
+resume,resume_marketing.pdf,FN (missed),content production,False
+resume,resume_marketing.pdf,FN (missed),content strategy,False
+resume,resume_marketing.pdf,FN (missed),market analysis,False
+resume,resume_marketing.pdf,FN (missed),meta business suite,False
+resume,resume_marketing.pdf,FN (missed),negotiations,True
+resume,resume_marketing.pdf,FN (missed),photography,False
+resume,resume_marketing.pdf,FN (missed),post-production,False
+resume,resume_marketing.pdf,FN (missed),social media strategy,False
+resume,resume_marketing.pdf,FN (missed),xiaohongshu (red) marketing,False
+resume,resume_media.pdf,FN (missed),audio mixing,False
+resume,resume_media.pdf,FN (missed),audio post-production,False
+resume,resume_media.pdf,FN (missed),brand identity,False
+resume,resume_media.pdf,FN (missed),cinematography,False
+resume,resume_media.pdf,FN (missed),communication,True
+resume,resume_media.pdf,FN (missed),directing,False
+resume,resume_media.pdf,FN (missed),motion graphics,False
+resume,resume_media.pdf,FN (missed),multimedia production,False
+resume,resume_media.pdf,FN (missed),poster design,False
+resume,resume_media.pdf,FN (missed),thumbnail design,False
+resume,resume_media.pdf,FN (missed),title design,False
+resume,resume_media.pdf,FN (missed),visual identity,False
+resume,resume_networking n AI.pdf,FP (wrongly extracted),administration,False
+resume,resume_networking n AI.pdf,FP (wrongly extracted),continuous improvement,False
+resume,resume_networking n AI.pdf,FP (wrongly extracted),cybersecurity,False
+resume,resume_networking n AI.pdf,FP (wrongly extracted),it support,False
+resume,resume_networking n AI.pdf,FP (wrongly extracted),problem solving,True
+resume,resume_networking n AI.pdf,FP (wrongly extracted),procurement,False
+resume,resume_networking n AI.pdf,FP (wrongly extracted),sales,False
+resume,resume_networking n AI.pdf,FN (missed),acls,False
+resume,resume_networking n AI.pdf,FN (missed),adaptability,True
+resume,resume_networking n AI.pdf,FN (missed),adobe express,False
+resume,resume_networking n AI.pdf,FN (missed),ai chatbot development,False
+resume,resume_networking n AI.pdf,FN (missed),analytical thinking,True
+resume,resume_networking n AI.pdf,FN (missed),autopilot,False
+resume,resume_networking n AI.pdf,FN (missed),bgp,False
+resume,resume_networking n AI.pdf,FN (missed),cloudflare workers,False
+resume,resume_networking n AI.pdf,FN (missed),computer vision,False
+resume,resume_networking n AI.pdf,FN (missed),continuous learning,True
+resume,resume_networking n AI.pdf,FN (missed),copilot,False
+resume,resume_networking n AI.pdf,FN (missed),critical thinking,True
+resume,resume_networking n AI.pdf,FN (missed),cross-functional collaboration,True
+resume,resume_networking n AI.pdf,FN (missed),customer relationship management,False
+resume,resume_networking n AI.pdf,FN (missed),deepseek,False
+resume,resume_networking n AI.pdf,FN (missed),firestore,False
+resume,resume_networking n AI.pdf,FN (missed),google colab,False
+resume,resume_networking n AI.pdf,FN (missed),google gemini api,False
+resume,resume_networking n AI.pdf,FN (missed),google maps platform,False
+resume,resume_networking n AI.pdf,FN (missed),jwt authentication,False
+resume,resume_networking n AI.pdf,FN (missed),llm integration,False
+resume,resume_networking n AI.pdf,FN (missed),microsoft intune,False
+resume,resume_networking n AI.pdf,FN (missed),microsoft power platform,False
+resume,resume_networking n AI.pdf,FN (missed),nat/pat,False
+resume,resume_networking n AI.pdf,FN (missed),natural language processing,False
+resume,resume_networking n AI.pdf,FN (missed),openrouteservice,False
+resume,resume_networking n AI.pdf,FN (missed),ospf,False
+resume,resume_networking n AI.pdf,FN (missed),power apps,False
+resume,resume_networking n AI.pdf,FN (missed),problem-solving,True
+resume,resume_networking n AI.pdf,FN (missed),prompt engineering,False
+resume,resume_networking n AI.pdf,FN (missed),requirements analysis,False
+resume,resume_networking n AI.pdf,FN (missed),retrieval-augmented generation,False
+resume,resume_networking n AI.pdf,FN (missed),role-based access control,False
+resume,resume_networking n AI.pdf,FN (missed),sccm,False
+resume,resume_networking n AI.pdf,FN (missed),stakeholder communication,True
+resume,resume_networking n AI.pdf,FN (missed),vlans,False
+resume,resume_networking n AI.pdf,FN (missed),wix,False
+resume,resume_sales (synthetic).pdf,FP (wrongly extracted),crm systems,False
+resume,resume_sales (synthetic).pdf,FP (wrongly extracted),marketing,False
+resume,resume_sales (synthetic).pdf,FP (wrongly extracted),sales,False
+resume,resume_sales (synthetic).pdf,FN (missed),communication,True
+resume,resume_sales (synthetic).pdf,FN (missed),consumer behaviour,False
+resume,resume_sales (synthetic).pdf,FN (missed),crm,False
+resume,resume_sales (synthetic).pdf,FN (missed),lead follow-up,False
+resume,resume_sales (synthetic).pdf,FN (missed),marketing communications,False
+resume,resume_sales (synthetic).pdf,FN (missed),product presentation,False
+resume,resume_sales (synthetic).pdf,FN (missed),sales management,False
+resume,resume_sales (synthetic).pdf,FN (missed),spss,False
+resume,resume_software eng & data sci.pdf,FP (wrongly extracted),recruitment,False
+resume,resume_software eng & data sci.pdf,FP (wrongly extracted),software development,False
+resume,resume_software eng & data sci.pdf,FN (missed),abstract classes,False
+resume,resume_software eng & data sci.pdf,FN (missed),cosine similarity,False
+resume,resume_software eng & data sci.pdf,FN (missed),draw.io,False
+resume,resume_software eng & data sci.pdf,FN (missed),fastapi,False
+resume,resume_software eng & data sci.pdf,FN (missed),inheritance,False
+resume,resume_software eng & data sci.pdf,FN (missed),intellij idea,False
+resume,resume_software eng & data sci.pdf,FN (missed),jupyter notebook,False
+resume,resume_software eng & data sci.pdf,FN (missed),lemmatization,False
+resume,resume_software eng & data sci.pdf,FN (missed),logistic regression,False
+resume,resume_software eng & data sci.pdf,FN (missed),nlp,False
+resume,resume_software eng & data sci.pdf,FN (missed),nltk,False
+resume,resume_software eng & data sci.pdf,FN (missed),openai api,False
+resume,resume_software eng & data sci.pdf,FN (missed),operator overloading,False
+resume,resume_software eng & data sci.pdf,FN (missed),oracle virtualbox,False
+resume,resume_software eng & data sci.pdf,FN (missed),pandas,False
+resume,resume_software eng & data sci.pdf,FN (missed),polymorphism,False
+resume,resume_software eng & data sci.pdf,FN (missed),postman,False
+resume,resume_software eng & data sci.pdf,FN (missed),scikit-learn,False
+resume,resume_software eng & data sci.pdf,FN (missed),sentence-bert,False
+resume,resume_software eng & data sci.pdf,FN (missed),sentence-transformers,False
+resume,resume_software eng & data sci.pdf,FN (missed),spacy,False
+resume,resume_software eng & data sci.pdf,FN (missed),sqlite,False
+resume,resume_software eng & data sci.pdf,FN (missed),streamlit,False
+resume,resume_software eng & data sci.pdf,FN (missed),svm,False
+resume,resume_software eng & data sci.pdf,FN (missed),tf-idf,False
+resume,resume_software eng & data sci.pdf,FN (missed),tokenization,False
+resume,resume_software eng & data sci.pdf,FN (missed),umlet,False
+resume,resume_software eng & data sci.pdf,FN (missed),vs code,False
+resume,resume_software eng & data sci.pdf,FN (missed),whisper,False
+job,75406768,FN (missed),compliance screening,False
+job,75406768,FN (missed),economic sanctioned screening,False
+job,75406768,FN (missed),life insurance operations,False
+job,75406768,FN (missed),risk assessment,False
+job,74339428,FP (wrongly extracted),administration,False
+job,74339428,FP (wrongly extracted),human resources,False
+job,74339428,FP (wrongly extracted),sales,False
+job,74339428,FN (missed),microsoft excel,False
+job,74339428,FN (missed),sales admin,False
+job,74339428,FN (missed),sales billing,False
+job,74339428,FN (missed),statistics,False
+job,74339428,FN (missed),word,False
+job,75761251,FP (wrongly extracted),power bi,False
+job,75761251,FN (missed),bank account reconciliation,False
+job,75761251,FN (missed),macro,False
+job,75761251,FN (missed),management reporting,False
+job,75761251,FN (missed),ms power bi,False
+job,75761251,FN (missed),settlement,False
+job,75467179,FP (wrongly extracted),basic computer skills,False
+job,75467179,FN (missed),communication,True
+job,75467179,FN (missed),customer services,False
+job,75467179,FN (missed),interpersonal,True
+job,75467179,FN (missed),multi-tasking,True
+job,75467179,FN (missed),planning,True
+job,75467179,FN (missed),time arrangement,True
+job,75467179,FN (missed),word,False
+job,75190743,FN (missed),project control,False
+job,75190743,FN (missed),project implementation,False
+job,75190743,FN (missed),project planning,False
+job,74480114,FP (wrongly extracted),administration,False
+job,74480114,FP (wrongly extracted),human resources,False
+job,74480114,FP (wrongly extracted),social media management,False
+job,74480114,FP (wrongly extracted),sourcing,False
+job,74480114,FN (missed),employer branding,False
+job,74480114,FN (missed),interpersonal,True
+job,74480114,FN (missed),interview scheduling,False
+job,74480114,FN (missed),multi-task,True
+job,74480114,FN (missed),organizational,True
+job,74480114,FN (missed),recruitment strategies,False
+job,74480114,FN (missed),reference checks,False
+job,74480114,FN (missed),sourcing techniques,False
+job,74498880,FP (wrongly extracted),communication skills,True
+job,74498880,FP (wrongly extracted),customer service,False
+job,74498880,FP (wrongly extracted),scripting,False
+job,74498880,FN (missed),analytical,True
+job,74498880,FN (missed),cloud computing,False
+job,74498880,FN (missed),communication,True
+job,74498880,FN (missed),customization,False
+job,74498880,FN (missed),genesys cloud,False
+job,74498880,FN (missed),genesys cloud cx,False
+job,74498880,FN (missed),genesys purecloud,False
+job,74498880,FN (missed),problem-solving,True
+job,74498880,FN (missed),system configuration,False
+job,74498880,FN (missed),testing,False
+job,74259208,FP (wrongly extracted),administration,False
+job,74259208,FP (wrongly extracted),negotiation,True
+job,74259208,FN (missed),cost analysis,False
+job,74259208,FN (missed),iso9001,False
+job,74259208,FN (missed),mysst,False
+job,76285097,FP (wrongly extracted),digital marketing,False
+job,76285097,FP (wrongly extracted),marketing,False
+job,76285097,FN (missed),ad performance reporting,False
+job,76285097,FN (missed),analytical skills,True
+job,76285097,FN (missed),digital advertising,False
+job,76285097,FN (missed),display advertising,False
+job,76285097,FN (missed),google display network,False
+job,76285097,FN (missed),paid advertising,False
+job,76285097,FN (missed),programmatic advertising,False
+job,76285097,FN (missed),social advertising,False
+job,76122694,FP (wrongly extracted),accounts receivable,False
+job,76122694,FP (wrongly extracted),import and export documentation,False
+job,76122694,FP (wrongly extracted),sales,False
+job,76122694,FN (missed),account receivable collection,False
+job,76122694,FN (missed),email correspondence,False
+job,76122694,FN (missed),forecast,False
+job,76122694,FN (missed),sales order processing,False
+job,76122694,FN (missed),sales quotation,False

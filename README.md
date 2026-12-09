@@ -118,6 +118,18 @@ python scripts/test_matching.py
 python scripts/test_backend.py     # uses a temporary database; makes real API calls
 ```
 
+## Evaluation
+
+The AI module evaluation scripts are in `scripts/`, with their labelled data and results in `evaluation/`:
+
+```bash
+python scripts/eval_matching.py    # job recommendation (Precision@5, Precision@10)
+python scripts/eval_skills.py      # skill extraction (precision, recall, F1)
+python scripts/eval_scoring.py     # AI answer scoring reliability (makes API calls)
+```
+
+The resumes used in the evaluation are not included for privacy, and resume text has been removed from the labelled files; the results are provided in `evaluation/`.
+
 ## Limitations
 
 - Job listings come from a static dataset, not live job portals.

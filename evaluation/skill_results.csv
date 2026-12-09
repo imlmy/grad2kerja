@@ -1,0 +1,21 @@
+item_type,item_id,tp,fp,fn,precision,recall,f1
+resume,resume_accounting (synthetic).pdf,14,3,10,0.824,0.583,0.683
+resume,resume_administration (synthetic).pdf,10,3,6,0.769,0.625,0.69
+resume,resume_chemical engineering.pdf,10,4,19,0.714,0.345,0.465
+resume,resume_hr (synthetic).pdf,6,2,12,0.75,0.333,0.462
+resume,resume_logistics (synthetic).pdf,6,2,9,0.75,0.4,0.522
+resume,resume_marketing.pdf,9,2,15,0.818,0.375,0.514
+resume,resume_media.pdf,8,0,12,1.0,0.4,0.571
+resume,resume_networking n AI.pdf,27,7,37,0.794,0.422,0.551
+resume,resume_sales (synthetic).pdf,6,3,8,0.667,0.429,0.522
+resume,resume_software eng & data sci.pdf,15,2,29,0.882,0.341,0.492
+job,75406768,2,0,4,1.0,0.333,0.5
+job,74339428,1,3,5,0.25,0.167,0.2
+job,75761251,4,1,5,0.8,0.444,0.571
+job,75467179,2,1,7,0.667,0.222,0.333
+job,75190743,0,0,3,0.0,0.0,0.0
+job,74480114,6,4,8,0.6,0.429,0.5
+job,74498880,5,3,10,0.625,0.333,0.435
+job,74259208,1,2,3,0.333,0.25,0.286
+job,76285097,3,2,8,0.6,0.273,0.375
+job,76122694,2,3,5,0.4,0.286,0.333
